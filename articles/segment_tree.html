@@ -240,26 +240,26 @@
 <h2>Table of Contents</h2>
 <div id="text-table-of-contents" role="doc-toc">
 <ul>
-<li><a href="#orgf1489b8">前言</a></li>
-<li><a href="#org91cefaa">线段树的性质</a></li>
-<li><a href="#org5af88b0">如何实现一个线段树</a></li>
-<li><a href="#orgafb9a2d">线段树的区间查询</a></li>
-<li><a href="#org526da0c">线段树的区间修改与惰性标记</a></li>
-<li><a href="#org33be471">应当在什么时候使用线段树</a></li>
+<li><a href="#org29df207">前言</a></li>
+<li><a href="#orgc32da86">线段树的性质</a></li>
+<li><a href="#orgd5bb251">如何实现一个线段树</a></li>
+<li><a href="#org78ca6a9">线段树的区间查询</a></li>
+<li><a href="#org9394491">线段树的区间修改与惰性标记</a></li>
+<li><a href="#orgccb5411">应当在什么时候使用线段树</a></li>
 </ul>
 </div>
 </div>
-<div id="outline-container-orgf1489b8" class="outline-2">
-<h2 id="orgf1489b8">前言</h2>
-<div class="outline-text-2" id="text-orgf1489b8">
+<div id="outline-container-org29df207" class="outline-2">
+<h2 id="org29df207">前言</h2>
+<div class="outline-text-2" id="text-org29df207">
 <p>
 本文主要从三个方面来讲述线段树 (<i>segment tree</i>) 是什么. 即, 线段树的特性, 线段树的实现方式, 以及线段树可以解决什么问题这三个方面. 另, 本文主要参考了 <i>oi-wiki</i><sup><a id="fnr.1" class="footref" href="#fn.1" role="doc-backlink">1</a></sup>.<br />
 </p>
 </div>
 </div>
-<div id="outline-container-org91cefaa" class="outline-2">
-<h2 id="org91cefaa">线段树的性质</h2>
-<div class="outline-text-2" id="text-org91cefaa">
+<div id="outline-container-orgc32da86" class="outline-2">
+<h2 id="orgc32da86">线段树的性质</h2>
+<div class="outline-text-2" id="text-orgc32da86">
 <blockquote>
 <p>
 线段树可以在 \(O(\log N)\) 的时间复杂度内实现单点修改、区间修改、区间查询（区间求和，求区间最大值，求区间最小值）等操作。<br />
@@ -267,15 +267,15 @@
 </blockquote>
 </div>
 </div>
-<div id="outline-container-org5af88b0" class="outline-2">
-<h2 id="org5af88b0">如何实现一个线段树</h2>
-<div class="outline-text-2" id="text-org5af88b0">
+<div id="outline-container-orgd5bb251" class="outline-2">
+<h2 id="orgd5bb251">如何实现一个线段树</h2>
+<div class="outline-text-2" id="text-orgd5bb251">
 <p>
 设有一大小为 \(5\) 的数组 \(a=\{10,11,12,13,14\}\) 其所转化为的线段树如下图<br />
 </p>
 
-<div id="orgf48af3e" class="figure">
-<p><img src="../static/segment_tree/tree.png" alt="tree.png" /><br />
+<div id="org8894047" class="figure">
+<p><img src="../images/segment_tree/tree.png" alt="tree.png" /><br />
 </p>
 </div>
 
@@ -303,9 +303,9 @@
 </div>
 </div>
 
-<div id="outline-container-orgafb9a2d" class="outline-2">
-<h2 id="orgafb9a2d">线段树的区间查询</h2>
-<div class="outline-text-2" id="text-orgafb9a2d">
+<div id="outline-container-org78ca6a9" class="outline-2">
+<h2 id="org78ca6a9">线段树的区间查询</h2>
+<div class="outline-text-2" id="text-org78ca6a9">
 <p>
 一般的, 如果要查询区间, \([l,r]\) 则可以将其拆成最多为 \(O(\log n)\) 个极大的区间, 合并这些区间即可求出 \([l,r]\) 的答案.<br />
 代码如下<br />
@@ -326,9 +326,9 @@
 </div>
 </div>
 </div>
-<div id="outline-container-org526da0c" class="outline-2">
-<h2 id="org526da0c">线段树的区间修改与惰性标记</h2>
-<div class="outline-text-2" id="text-org526da0c">
+<div id="outline-container-org9394491" class="outline-2">
+<h2 id="org9394491">线段树的区间修改与惰性标记</h2>
+<div class="outline-text-2" id="text-org9394491">
 <p>
 当修改了 \([l,r]\) 中的至少一个元素时, 需要把所有包含了 \([l,r]\) 中的节点的线段树节点进行更新, 时间复杂度太大, 难以承受.<br />
 这里可以使用惰性标记来优化时间复杂度. 设置一个数组 \(b\), 其中 \(b[i]\) 为 \(d[i]\) 的惰性标记. 当要查询时就把惰性标记向下传递<br />
@@ -380,9 +380,9 @@
 </div>
 </div>
 </div>
-<div id="outline-container-org33be471" class="outline-2">
-<h2 id="org33be471">应当在什么时候使用线段树</h2>
-<div class="outline-text-2" id="text-org33be471">
+<div id="outline-container-orgccb5411" class="outline-2">
+<h2 id="orgccb5411">应当在什么时候使用线段树</h2>
+<div class="outline-text-2" id="text-orgccb5411">
 <p>
 具体主要应用在对区间进行诸如求和,求最大值,求最小值操作的场景<br />
 </p>
