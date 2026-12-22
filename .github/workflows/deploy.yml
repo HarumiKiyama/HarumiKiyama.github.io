@@ -1,0 +1,98 @@
+name: Publish blog
+
+on:
+  push:
+    branches: [source]
+
+permissions: {}
+
+concurrency:
+  group: blog-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    outputs:
+      date: ${{ steps.today.outputs.date }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Install Emacs and HTML highlighting
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends emacs-nox elpa-htmlize
+      - id: today
+        run: echo "date=$(TZ=Asia/Shanghai date +%F)" >> "$GITHUB_OUTPUT"
+      - name: Build published posts
+        env:
+          BLOG_DATE: ${{ steps.today.outputs.date }}
+        run: |
+          emacs --batch -l publish.el -f harumi/blog-export
+          git diff --exit-code -- blog.org
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: public
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: master
+          path: site
+      - uses: actions/download-artifact@v5
+        with:
+          name: github-pages
+          path: artifact
+      - name: Commit the Pages artifact to master
+        run: |
+          mkdir public
+          tar -xf artifact/artifact.tar -C public
+          test -s public/index.html
+          test -s public/rss.xml
+          test -s public/about_me.html
+          rsync -a --delete --exclude='.git' public/ site/
+          cd site
+          git add -A
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Publish site from source ${GITHUB_SHA}"
+          git push origin HEAD:master
+      - id: pages
+        uses: actions/deploy-pages@v4
+
+  archive:
+    needs: [build, deploy]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+      - name: Archive deployed posts
+        env:
+          BLOG_DATE: ${{ needs.build.outputs.date }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends emacs-nox
+          emacs --batch -l publish.el -f harumi/blog-archive
+          if git diff --quiet -- blog.org; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- blog.org
+          git commit -m 'Archive published posts'
+          git push origin HEAD:source
