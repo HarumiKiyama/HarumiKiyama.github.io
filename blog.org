@@ -2,7 +2,7 @@
 #+STARTUP: overview noptag
 #+TAGS: Algorithms(a) Python(p) Workflow(w) UNIX(u) OS(o) Network(n) Compiler(c)
 #+TAGS: History(h) Science(s) Reading(r) Primatology(P) Emacs(e)
-#+TODO: TODO STARTED SUSPEND | DONE ABORT
+#+TODO: TODO(t) STARTED(s) SUSPEND(p) | DONE(d!) ABORT(a!)
 #+TITLE: Harumi's Chapel
 #+author: Harumi Kiyama
 #+options: creator:t author:t \n:t
@@ -129,18 +129,7 @@
 是故君子所居而安者，《易》之序也；所樂而玩者，爻之辭也。是故君子居則觀其象而玩其辭，動則觀其變而玩其占。是以自天佑之，吉无不利。
 是故，闔戶謂之坤，闢戶謂之乾。一闔一闢謂之變，往來不窮謂之通。
 #+end_quote
-* STARTED 和赖山阳楠河州诗
-:PROPERTIES:
-:EXPORT_DATE: {{{time(%Y-%m-%d)}}}
-:EXPORT_FILE_NAME: poem_for_kusunoki
-:ID:       669255D5-0462-42E0-9EB6-67CB733D5D09
-:END:
-#+begin_verse
-刀折矢绝臣节尽，北向再拜天日阴。
-七生人间灭此賊，碧血。
-#+end_verse
-
-* ABORT 周易筮法和铜钱法的概率分析
+* TODO 周易筮法和铜钱法的概率分析
 :PROPERTIES:
 :EXPORT_DATE: {{{time(%Y-%m-%d)}}}
 :EXPORT_FILE_NAME: difference_between_shifa_and_tongqianfa
@@ -175,7 +164,7 @@
 
 后两演挂一
 |      | 少阴(8) | 少阳(7) | 太阴(6) | 太阳(9) |
-|-----+---------+---------+---------+---------|
+|------+---------+---------+---------+---------|
 | 概率 | 28/64   | 20/64   | 4/64    | 12/64   |
 后两演不挂一
 |      | 少阴(8) | 少阳(7) | 太阴(6) | 太阳(9) |
@@ -185,14 +174,25 @@
 
 我写了一个代码测试了一下, 结果如下
 
-* DONE 怀恋 :ARCHIVE:
+* DONE 和赖山阳楠河州诗
+:PROPERTIES:
+:EXPORT_DATE: {{{time(%Y-%m-%d)}}}
+:EXPORT_FILE_NAME: poem_for_kusunoki
+:ID:       669255D5-0462-42E0-9EB6-67CB733D5D09
+:END:
+#+begin_verse
+刀折矢穷臣节尽，含悲再拜北辰阴。
+七生誓灭人间贼，碧血丹心照古今。   
+#+end_verse
+
+* DONE 怀恋
 :PROPERTIES:
 :EXPORT_FILE_NAME: poem_of_my_love
 :EXPORT_DATE: 2024-10-28
 :END:
 #+begin_verse
-江城七月大火流，君颜济济更无俦。
-夜风习习青云起，伴我撑舟至中游。
+七月江城大火流，君颜济济更无俦。
+夜风习习青云起，伴我中流梦未休。
 #+end_verse
 
 * DONE 山上彻也 :ARCHIVE:
