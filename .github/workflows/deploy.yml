@@ -17,10 +17,14 @@ jobs:
       contents: read
     outputs:
       date: ${{ steps.today.outputs.date }}
+      master: ${{ steps.assets.outputs.sha }}
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+          fetch-depth: 0
+      - id: assets
+        run: echo "sha=$(git rev-parse origin/master)" >> "$GITHUB_OUTPUT"
       - name: Install Emacs and HTML highlighting
         run: |
           sudo apt-get update
@@ -50,7 +54,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: master
+          ref: ${{ needs.build.outputs.master }}
           path: site
       - uses: actions/download-artifact@v5
         with:

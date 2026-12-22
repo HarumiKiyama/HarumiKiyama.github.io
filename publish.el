@@ -34,7 +34,7 @@
     (cl-stable-sort (nreverse posts) (lambda (a b) (string> a b)) :key #'harumi/post-date)))
 
 (defun harumi/blog-prepare-tree (tree _backend _info)
-  "Use saved results for results-only blocks and publish linked static files."
+  "Use saved results for results-only blocks and publish linked article images."
   (org-element-map tree 'src-block
     (lambda (block)
       (when (string-match-p ":exports[ \t]+results\\>"
@@ -44,10 +44,10 @@
     (lambda (link)
       (let ((path (org-element-property :path link)))
         (when (and (equal (org-element-property :type link) "file")
-                   (string-prefix-p "static/" path))
+                   (string-prefix-p "images/" path))
           (let ((src (expand-file-name path harumi/blog-root))
                 (dst (expand-file-name path harumi/blog-site)))
-            (unless (and (file-in-directory-p src (expand-file-name "static" harumi/blog-root))
+            (unless (and (file-in-directory-p src (expand-file-name "images" harumi/blog-root))
                          (file-in-directory-p dst harumi/blog-site))
               (user-error "Invalid asset path: %s" path))
             (make-directory (file-name-directory dst) t)
@@ -104,6 +104,19 @@
 <description>Harumi's Chapel</description>\n"
               (apply #'concat (nreverse items)) "</channel></rss>\n"))))
 
+(defun harumi/blog-site-assets (site)
+  "Extract shared site assets without switching away from source."
+  (let ((default-directory harumi/blog-root)
+        (archive (make-temp-file "blog-assets-" nil ".tar")))
+    (unwind-protect
+        (progn
+          (unless (zerop (process-file "git" nil nil nil "archive" "--format=tar"
+                                       "-o" archive "origin/master" "--" "css" "scripts" "static"))
+            (user-error "Cannot read site assets. Run git fetch origin master"))
+          (unless (zerop (process-file "tar" nil nil nil "-xf" archive "-C" site))
+            (error "Could not extract site assets")))
+      (delete-file archive))))
+
 (defun harumi/blog-export ()
   "Build every DONE post, including archived posts.  Leave the source untouched."
   (interactive)
@@ -116,12 +129,7 @@
            (user-error "Refusing to replace a symlinked public directory"))
          (when (file-directory-p site) (delete-directory site t))
          (make-directory (expand-file-name "articles" site) t)
-         (dolist (dir '("css" "scripts"))
-           (copy-directory (expand-file-name dir harumi/blog-root)
-                           (expand-file-name dir site)))
-         (dolist (file '("static/emacs.png" "static/orgmode.png"))
-           (make-directory (expand-file-name "static" site) t)
-           (copy-file (expand-file-name file harumi/blog-root) (expand-file-name file site)))
+         (harumi/blog-site-assets site)
          (dolist (post posts)
            (let ((html (harumi/blog-html post)))
              (with-temp-file (expand-file-name (concat "articles/" (harumi/post-slug post) ".html") site)

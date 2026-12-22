@@ -598,7 +598,7 @@ CLOCK: [2020-02-09 Sun 17:16]--[2020-02-09 Sun 17:30] =>  0:14
 #+end_quote
 ** 如何实现一个线段树
 设有一大小为 $5$ 的数组 $a=\{10,11,12,13,14\}$ 其所转化为的线段树如下图
-#+begin_src dot :exports results :file static/segment_tree/tree.png
+#+begin_src dot :exports results :file images/segment_tree/tree.png
 digraph G {
 a[label="d[1]=60(0~4)"];
 b[label="d[2]=33(0~2)"];
@@ -618,7 +618,7 @@ d->{h i};
 #+end_src
 
 #+RESULTS:
-[[file:static/segment_tree/tree.png]]
+[[file:images/segment_tree/tree.png]]
 
 其中, 线段树 $d$ 的每个节点代表 $(a, b)$ 范围内的 $a$ 每个元素的和.
 如果以递归的方式实现线段树的话会比较简单, 如下, 代码参考 /oi-wiki/
