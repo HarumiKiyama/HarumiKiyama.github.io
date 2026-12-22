@@ -3,13 +3,12 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2024-08-23 Fri 17:36 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>What is select</title>
 <meta name="author" content="Harumi Kiyama" />
 <meta name="generator" content="Org Mode" />
-<style type="text/css">
+<style>
   #content { max-width: 60em; margin: auto; }
   .title  { text-align: center;
              margin-bottom: .2em; }
@@ -193,210 +192,186 @@
     { background-color: #ffff00; color: #000000; font-weight: bold; }
   .org-svg { }
 </style>
-<link rel="stylesheet" type="text/css" href="/css/styles.css" />
-                                    <link rel="stylesheet" type="text/css" href="/css/htmlize.css" />
-                                    <script src="/scripts/script.js"></script>
-                                    <script src="/scripts/toc.js"></script>
+<link rel="stylesheet" href="/css/styles.css"/>
+<link rel="stylesheet" href="/css/htmlize.css"/>
+<script src="/scripts/script.js"></script><script src="/scripts/toc.js"></script>
 </head>
 <body>
 <div id="preamble" class="status">
-<nav class="nav">
-                                     <a href="/index.html" class="button">Home</a>
-                                     <a href="/rss.xml" class="button">RSS</a>
-                                     <a href="/about_me.html" class="button">About</a>
-                                   </nav>
-                                   <hr>
+<nav class="nav"><a href="/index.html" class="button">Home</a>
+<a href="/rss.xml" class="button">RSS</a> <a href="/about_me.html" class="button">About</a></nav><hr>
 </div>
 <div id="content" class="content">
 <h1 class="title">What is select</h1>
-<div class="post-status"><span><i class='bx bx-calendar'></i>
-<span>2024-08-14</span></span>
-<span><i class='bx bx-edit'></i><span>2024-08-19 Mon 08:21</span></span></div><div id="table-of-contents" role="doc-toc">
+<div class="post-status">2024-08-14</div>
+<div id="table-of-contents" role="doc-toc">
 <h2>Table of Contents</h2>
 <div id="text-table-of-contents" role="doc-toc">
 <ul>
-<li><a href="#orgcc0ce7e">1. 前言</a></li>
-<li><a href="#org95a2f21">2. select 是什么</a></li>
-<li><a href="#org6d1bd65">3. 为什么需要 select</a></li>
+<li><a href="#org91cd375">前言</a></li>
+<li><a href="#orge2e19c9">select 是什么</a></li>
+<li><a href="#org382d400">为什么需要 select</a></li>
 </ul>
 </div>
 </div>
-<div id="outline-container-orgcc0ce7e" class="outline-2">
-<h2 id="orgcc0ce7e"><span class="section-number-2">1.</span> 前言</h2>
-<div class="outline-text-2" id="text-1">
+<div id="outline-container-org91cd375" class="outline-2">
+<h2 id="org91cd375">前言</h2>
+<div class="outline-text-2" id="text-org91cd375">
 <p>
-select, poll 还有 epoll 是什么, 这个问题一直能够时不时的看到, 网上找了很多资料要么是语焉不详, 要么就是在解释这些 api 是如何处理 IO 多路复用的(<code>IO multiplexing</code>), 然后再对 IO 多路复用做一些以其昏昏使人昭昭的解释. 从某种角度来说这个问题也和某个函数式编程当中的经常有初学者问的问题, 即什么是 <i>monad</i> 一样, 网上有很多种解释, 但是如果没有去使用过是完全不会明白 <i>monad</i> 是什么的. 这也是工科和理科最大的一个区别吧, 站在工科的视角来看, 对于概念的定义并没有那么重要, 关键是如果讲这些概念应用到实际问题上去. 而理科的话则是需要死扣定义, 因为只有定义清晰了, 才可以创造出一个共同的语境(<code>context</code>), 这之后对于这个概念的讨论才有意义, 这方面最严谨的莫过于近现代数学公理化之后留下的遗产了.
+select, poll 还有 epoll 是什么, 这个问题一直能够时不时的看到, 网上找了很多资料要么是语焉不详, 要么就是在解释这些 api 是如何处理 IO 多路复用的(<code>IO multiplexing</code>), 然后再对 IO 多路复用做一些以其昏昏使人昭昭的解释. 从某种角度来说这个问题也和某个函数式编程当中的经常有初学者问的问题, 即什么是 <i>monad</i> 一样, 网上有很多种解释, 但是如果没有去使用过是完全不会明白 <i>monad</i> 是什么的. 这也是工科和理科最大的一个区别吧, 站在工科的视角来看, 对于概念的定义并没有那么重要, 关键是如果讲这些概念应用到实际问题上去. 而理科的话则是需要死扣定义, 因为只有定义清晰了, 才可以创造出一个共同的语境(<code>context</code>), 这之后对于这个概念的讨论才有意义, 这方面最严谨的莫过于近现代数学公理化之后留下的遗产了.<br />
 </p>
 
 <p>
-select, poll 还有 epoll 是什么, 这个问题可以分成两部分, 第一部分, 这三个 api 在文档中是怎么定义的; 第二部分, 这三个 api 的实现是什么.
-这里我只阐述这三个 api 是什么, 对于这三个 api 的实现是什么, 不做阐述, 特别的, 对于这三个 api 的文档特指, <i>POSIX Programmer's Manual</i> 这可能和 <i>Linux Programmer's Manual</i> 有所出入, 读者需要特别注意. 由于篇幅问题, 我这里将把对每个 api 的描述单独放到一篇文章中. 首先当然是排行第一的 <i>select</i>.
+select, poll 还有 epoll 是什么, 这个问题可以分成两部分, 第一部分, 这三个 api 在文档中是怎么定义的; 第二部分, 这三个 api 的实现是什么.<br />
+这里我只阐述这三个 api 是什么, 对于这三个 api 的实现是什么, 不做阐述, 特别的, 对于这三个 api 的文档特指, <i>POSIX Programmer's Manual</i> 这可能和 <i>Linux Programmer's Manual</i> 有所出入, 读者需要特别注意. 由于篇幅问题, 我这里将把对每个 api 的描述单独放到一篇文章中. 首先当然是排行第一的 <i>select</i>.<br />
 </p>
 </div>
 </div>
-<div id="outline-container-org95a2f21" class="outline-2">
-<h2 id="org95a2f21"><span class="section-number-2">2.</span> select 是什么</h2>
-<div class="outline-text-2" id="text-2">
+<div id="outline-container-orge2e19c9" class="outline-2">
+<h2 id="orge2e19c9">select 是什么</h2>
+<div class="outline-text-2" id="text-orge2e19c9">
 <p>
-这个问题或许是最好回答的了, 如前所述, 代码的定义以及实现都是明明白白写在文档以及代码中的. 这里只做摘录以及必要的解释
-select 的规范是写在 <i>POSIX Programmer's Manual</i> 中的, 如果读者使用的是内核为 <i>linux</i> 的操作系统的话, 可以在 <i>shell</i> 中输入 <code>man select</code> 或者 <code>man 3 select</code> 就会进入 select 的 <i>POSIX Programmer's Manual</i> 页面 (<b>注意输入</b> <code>man 2 select</code> <b>会进入到</b> <i>Linux Programmer's Manual</i> <b>中</b>). 我们注意到在该页面中, <i>DESCRIPTION</i> 中写到 <i>refer to pselect()</i>, 于是我们再在 <i>shell</i> 中运行 <code>man pselect</code> 转跳到 <i>pselect</i> 的页面中.
+这个问题或许是最好回答的了, 如前所述, 代码的定义以及实现都是明明白白写在文档以及代码中的. 这里只做摘录以及必要的解释<br />
+select 的规范是写在 <i>POSIX Programmer's Manual</i> 中的, 如果读者使用的是内核为 <i>linux</i> 的操作系统的话, 可以在 <i>shell</i> 中输入 <code>man select</code> 或者 <code>man 3 select</code> 就会进入 select 的 <i>POSIX Programmer's Manual</i> 页面 (<b>注意输入</b> <code>man 2 select</code> <b>会进入到</b> <i>Linux Programmer's Manual</i> <b>中</b>). 我们注意到在该页面中, <i>DESCRIPTION</i> 中写到 <i>refer to pselect()</i>, 于是我们再在 <i>shell</i> 中运行 <code>man pselect</code> 转跳到 <i>pselect</i> 的页面中.<br />
 </p>
 
 <p>
-在 <i>pselect</i> 的页面中, 我们可以看到 <i>select</i> 和 <i>pselect</i> 的函数签名, <i>pselect</i> 的签名如下
+在 <i>pselect</i> 的页面中, 我们可以看到 <i>select</i> 和 <i>pselect</i> 的函数签名, <i>pselect</i> 的签名如下<br />
 </p>
 <div class="org-src-container">
-<pre class="src src-c"><code><span style="color: #65d590;">int</span> <span style="color: #6fd560;">pselect</span>(<span style="color: #65d590;">int</span> <span style="color: #6fcad0;">nfds</span>, <span style="color: #65d590;">fd_set</span> *<span style="color: #e4b53f; font-weight: bold;">restrict</span> <span style="color: #6fcad0;">readfds</span>, <span style="color: #65d590;">fd_set</span> *<span style="color: #e4b53f; font-weight: bold;">restrict</span> <span style="color: #6fcad0;">writefds</span>,
-            <span style="color: #65d590;">fd_set</span> *<span style="color: #e4b53f; font-weight: bold;">restrict</span> <span style="color: #6fcad0;">errorfds</span>, <span style="color: #e4b53f; font-weight: bold;">const</span> <span style="color: #e4b53f; font-weight: bold;">struct</span> <span style="color: #65d590;">timespec</span> *<span style="color: #e4b53f; font-weight: bold;">restrict</span> <span style="color: #6fcad0;">timeout</span>,
-            <span style="color: #e4b53f; font-weight: bold;">const</span> <span style="color: #65d590;">sigset_t</span> *<span style="color: #e4b53f; font-weight: bold;">restrict</span> <span style="color: #6fcad0;">sigmask</span>);
-</code></pre>
+<pre class="src src-c"><span class="org-type">int</span> <span class="org-function-name">pselect</span>(<span class="org-type">int</span> <span class="org-variable-name">nfds</span>, <span class="org-type">fd_set</span> *<span class="org-keyword">restrict</span> <span class="org-variable-name">readfds</span>, <span class="org-type">fd_set</span> *<span class="org-keyword">restrict</span> <span class="org-variable-name">writefds</span>,
+            <span class="org-type">fd_set</span> *<span class="org-keyword">restrict</span> <span class="org-variable-name">errorfds</span>, <span class="org-keyword">const</span> <span class="org-keyword">struct</span> <span class="org-type">timespec</span> *<span class="org-keyword">restrict</span> <span class="org-variable-name">timeout</span>,
+            <span class="org-keyword">const</span> <span class="org-type">sigset_t</span> *<span class="org-keyword">restrict</span> <span class="org-variable-name">sigmask</span>);
+</pre>
 </div>
 <p>
-其中, <code>sigmask</code> 的作用为
+其中, <code>sigmask</code> 的作用为<br />
 </p>
 <blockquote>
 <p>
-If sigmask is not a null pointer, then the pselect() function shall replace the signal mask of the caller by the set of signals pointed to by sigmask before examining the descriptors, and shall restore the signal mask of the calling thread before
-returning.
+If sigmask is not a null pointer, then the pselect() function shall replace the signal mask of the caller by the set of signals pointed to by sigmask before examining the descriptors, and shall restore the signal mask of the calling thread before<br />
+returning.<br />
 </p>
 </blockquote>
 
 <p>
-<i>select</i> 的函数签名如下
+<i>select</i> 的函数签名如下<br />
 </p>
 <div class="org-src-container">
-<pre class="src src-c"><code><span style="color: #65d590;">int</span> <span style="color: #6fd560;">select</span> (<span style="color: #65d590;">int</span> <span style="color: #6fcad0;">NFDS</span>, <span style="color: #65d590;">fd_set</span> *<span style="color: #6fcad0;">READ</span>-FDS, <span style="color: #65d590;">fd_set</span> *<span style="color: #6fcad0;">WRITE</span>-FDS,
-          <span style="color: #65d590;">fd_set</span> *<span style="color: #6fcad0;">EXCEPT</span>-FDS, <span style="color: #e4b53f; font-weight: bold;">struct</span> <span style="color: #65d590;">timeval</span> *<span style="color: #6fcad0;">TIMEOUT</span>);
-</code></pre>
+<pre class="src src-c"><span class="org-type">int</span> <span class="org-function-name">select</span> (<span class="org-type">int</span> <span class="org-variable-name">NFDS</span>, <span class="org-type">fd_set</span> *<span class="org-variable-name">READ</span>-FDS, <span class="org-type">fd_set</span> *<span class="org-variable-name">WRITE</span>-FDS,
+          <span class="org-type">fd_set</span> *<span class="org-variable-name">EXCEPT</span>-FDS, <span class="org-keyword">struct</span> <span class="org-type">timeval</span> *<span class="org-variable-name">TIMEOUT</span>);
+</pre>
 </div>
 <p>
-其中, <code>nfds</code> 参数为需要检验的文件描述符的范围, 在每一个 <i>xxFDS</i> 中, 只校验 0 到 nfds - 1 的文件描述符. (<b>注意</b> <code>linux</code> <b>内核中并没有完全实现这个逻辑,详情可见</b> <code>man 2 select</code> <b>摘录如下</b>)
+其中, <code>nfds</code> 参数为需要检验的文件描述符的范围, 在每一个 <i>xxFDS</i> 中, 只校验 0 到 nfds - 1 的文件描述符. (<b>注意</b> <code>linux</code> <b>内核中并没有完全实现这个逻辑,详情可见</b> <code>man 2 select</code> <b>摘录如下</b>)<br />
 </p>
 <blockquote>
 <p>
-According  to  POSIX, select() should check all specified file descriptors in the three file descriptor sets, up to the limit
-nfds-1.  However, the current implementation ignores any file descriptor in these sets that is greater than the maximum  file
-descriptor number that the process currently has open.  According to POSIX, any such file descriptor that is specified in one
-of the sets should result in the error EBADF.
+According  to  POSIX, select() should check all specified file descriptors in the three file descriptor sets, up to the limit<br />
+nfds-1.  However, the current implementation ignores any file descriptor in these sets that is greater than the maximum  file<br />
+descriptor number that the process currently has open.  According to POSIX, any such file descriptor that is specified in one<br />
+of the sets should result in the error EBADF.<br />
 </p>
 </blockquote>
 
 <p>
-fd<sub>set</sub> 为一个 <i>bit array</i>, 在 <i>POSIX Programmer's Manual</i> 中没有明确定义, 但是在 <i>linux</i> 的内核代码中有实现, 如下所示
+fd<sub>set</sub> 为一个 <i>bit array</i>, 在 <i>POSIX Programmer's Manual</i> 中没有明确定义, 但是在 <i>linux</i> 的内核代码中有实现, 如下所示<br />
 </p>
 <div class="org-src-container">
-<pre class="src src-c"><code><span style="color: #ff7f4f;">#define</span> <span style="color: #6fcad0;">__FD_SETSIZE</span> 1024
-<span style="color: #e4b53f; font-weight: bold;">typedef</span> <span style="color: #e4b53f; font-weight: bold;">struct</span> {
-  <span style="color: #65d590;">unsigned</span> <span style="color: #65d590;">long</span> <span style="color: #6fcad0;">fds_bits</span>[__FD_SETSIZE / (8 * <span style="color: #e4b53f; font-weight: bold;">sizeof</span>(<span style="color: #65d590;">long</span>))];
-} <span style="color: #65d590;">__kernel_fd_set</span>;
-</code></pre>
+<pre class="src src-c"><span class="org-preprocessor">#define</span> <span class="org-variable-name">__FD_SETSIZE</span> 1024
+<span class="org-keyword">typedef</span> <span class="org-keyword">struct</span> {
+  <span class="org-type">unsigned</span> <span class="org-type">long</span> <span class="org-variable-name">fds_bits</span>[__FD_SETSIZE / (8 * <span class="org-keyword">sizeof</span>(<span class="org-type">long</span>))];
+} <span class="org-type">__kernel_fd_set</span>;
+</pre>
 </div>
 
 <p>
-然后在 <i>DESCRIPTION</i> 中, 写明了 <i>pselect</i> , <i>select</i> 执行了什么功能, 以及 <i>pselect</i>, <i>select</i> 分别有什么区别, 简单摘要如下
+然后在 <i>DESCRIPTION</i> 中, 写明了 <i>pselect</i> , <i>select</i> 执行了什么功能, 以及 <i>pselect</i>, <i>select</i> 分别有什么区别, 简单摘要如下<br />
 </p>
 <blockquote>
 <p>
-The pselect() function shall examine the file descriptor sets whose addresses are passed in the readfds, writefds,
-and  errorfds  parameters  to see whether some of their descriptors are ready for reading, are ready for writing,
-or have an exceptional condition pending, respectively.
-The select() function shall be equivalent to the pselect() function, except as follows:
+The pselect() function shall examine the file descriptor sets whose addresses are passed in the readfds, writefds,<br />
+and  errorfds  parameters  to see whether some of their descriptors are ready for reading, are ready for writing,<br />
+or have an exceptional condition pending, respectively.<br />
+The select() function shall be equivalent to the pselect() function, except as follows:<br />
 </p>
 <ul class="org-ul">
-<li>For the select() function, the timeout period is given in seconds  and  microseconds  in  an  argument  of  type  struct
-timeval,  whereas  for  the  pselect() function the timeout period is given in seconds and nanoseconds in an argument of
-type struct timespec.</li>
-<li>The select() function has no sigmask argument; it shall behave as pselect() does when sigmask is a null pointer.</li>
-<li>Upon successful completion, the select() function may modify the object pointed to by the timeout argument.</li>
+<li>For the select() function, the timeout period is given in seconds  and  microseconds  in  an  argument  of  type  struct<br />
+timeval,  whereas  for  the  pselect() function the timeout period is given in seconds and nanoseconds in an argument of<br />
+type struct timespec.<br /></li>
+<li>The select() function has no sigmask argument; it shall behave as pselect() does when sigmask is a null pointer.<br /></li>
+<li>Upon successful completion, the select() function may modify the object pointed to by the timeout argument.<br /></li>
 </ul>
 </blockquote>
 <p>
-简而言之, <i>select</i> 和 <i>select</i> 都是执行类似的功能的, 即对传入的参数 <i>readfds</i>, <i>writefds</i>, <i>errorfds</i> 做校验, 判断是否处于 <i>ready</i> 状态.
-他们的差别在与
+简而言之, <i>select</i> 和 <i>select</i> 都是执行类似的功能的, 即对传入的参数 <i>readfds</i>, <i>writefds</i>, <i>errorfds</i> 做校验, 判断是否处于 <i>ready</i> 状态.<br />
+他们的差别在与<br />
 </p>
 <ol class="org-ol">
-<li>timeout 的参数的类型不同</li>
-<li><i>select</i> 不需要传入 <code>sigmask</code> 作为参数</li>
-<li>在执行完之后, <i>select</i> 会更新 <code>timeval</code> 的值, 新的值表示还有多少时间剩下来. 而 <i>pselect</i> 则不会.</li>
+<li>timeout 的参数的类型不同<br /></li>
+<li><i>select</i> 不需要传入 <code>sigmask</code> 作为参数<br /></li>
+<li>在执行完之后, <i>select</i> 会更新 <code>timeval</code> 的值, 新的值表示还有多少时间剩下来. 而 <i>pselect</i> 则不会.<br /></li>
 </ol>
 
 <p>
-<i>select</i> 和 <i>pselect</i> 的差别就阐述到这里, 接下来就以 <i>select</i> 为例, 来看看 <i>select</i> 的行为是怎么定义的
+<i>select</i> 和 <i>pselect</i> 的差别就阐述到这里, 接下来就以 <i>select</i> 为例, 来看看 <i>select</i> 的行为是怎么定义的<br />
 </p>
 <blockquote>
 <p>
-If the readfds, writefds, and errorfds arguments are all null pointers and the timeout argument is not a null pointer, the
-pselect() or select() function shall block for the time specified, or  until  interrupted  by  a  signal.  If  the  readfds,
-writefds, and errorfds arguments are all null pointers and the timeout argument is a null pointer, the pselect() or select()
-function shall block until interrupted by a signal.
+If the readfds, writefds, and errorfds arguments are all null pointers and the timeout argument is not a null pointer, the<br />
+pselect() or select() function shall block for the time specified, or  until  interrupted  by  a  signal.  If  the  readfds,<br />
+writefds, and errorfds arguments are all null pointers and the timeout argument is a null pointer, the pselect() or select()<br />
+function shall block until interrupted by a signal.<br />
 </p>
 </blockquote>
 <p>
-当 <i>select</i> 程序运行成功时
+当 <i>select</i> 程序运行成功时<br />
 </p>
 <blockquote>
 <p>
-Upon successful completion, the pselect() or select() function shall modify the objects pointed to by the readfds, writefds,
-and errorfds arguments to indicate which file descriptors are ready for reading, ready for writing, or have an error
-condition pending, respectively, and shall return the total number of ready descriptors in all the output sets. For each file
-descriptor less than nfds, the corresponding bit shall be set upon successful completion if it was set on input and the
-associated condition is true for that file descriptor.
+Upon successful completion, the pselect() or select() function shall modify the objects pointed to by the readfds, writefds,<br />
+and errorfds arguments to indicate which file descriptors are ready for reading, ready for writing, or have an error<br />
+condition pending, respectively, and shall return the total number of ready descriptors in all the output sets. For each file<br />
+descriptor less than nfds, the corresponding bit shall be set upon successful completion if it was set on input and the<br />
+associated condition is true for that file descriptor.<br />
 </p>
 </blockquote>
 
 <p>
-当 <i>select</i> 程序运行遇到错误时
+当 <i>select</i> 程序运行遇到错误时<br />
 </p>
 <blockquote>
 <p>
-On failure, the objects pointed to by the readfds, writefds, and errorfds arguments shall not be modified. If the timeout
-interval expires without the specified condition being true for any of the specified file descriptors, the  objects  pointed
-to by the readfds, writefds, and errorfds arguments shall have all bits set to 0.
-−1 shall be returned, and errno shall be set to indicate the error.
+On failure, the objects pointed to by the readfds, writefds, and errorfds arguments shall not be modified. If the timeout<br />
+interval expires without the specified condition being true for any of the specified file descriptors, the  objects  pointed<br />
+to by the readfds, writefds, and errorfds arguments shall have all bits set to 0.<br />
+−1 shall be returned, and errno shall be set to indicate the error.<br />
 </p>
 </blockquote>
 </div>
 </div>
-<div id="outline-container-org6d1bd65" class="outline-2">
-<h2 id="org6d1bd65"><span class="section-number-2">3.</span> 为什么需要 select</h2>
-<div class="outline-text-2" id="text-3">
+<div id="outline-container-org382d400" class="outline-2">
+<h2 id="org382d400">为什么需要 select</h2>
+<div class="outline-text-2" id="text-org382d400">
 <p>
-select 在 1983 年被首次引入 BSD 中, 用于实现 IO 多路复用(<code>IO multiplexing</code>). 多路复用早期是一个通信行业的词汇, 指的是将多种信号合并通过同一媒介传播, 在计算机科学中多路复用指的是
+select 在 1983 年被首次引入 BSD 中, 用于实现 IO 多路复用(<code>IO multiplexing</code>). 多路复用早期是一个通信行业的词汇, 指的是将多种信号合并通过同一媒介传播, 在计算机科学中多路复用指的是<br />
 </p>
 <blockquote>
 <p>
-monitoring multiple file descriptors, waiting until one or more of the file descriptors
-become "ready" for some class of I/O operation (e.g., input possible)
+monitoring multiple file descriptors, waiting until one or more of the file descriptors<br />
+become "ready" for some class of I/O operation (e.g., input possible)<br />
 </p>
 </blockquote>
 <p>
-在 80 年代服务器面对的客户端开始增多, 早期的一个线程对应一个输入信号的做法已经渐渐跟不上潮流, 于是一种更加高效的监听 IO 事件的 <i>system call</i> 被开发了出来.
+在 80 年代服务器面对的客户端开始增多, 早期的一个线程对应一个输入信号的做法已经渐渐跟不上潮流, 于是一种更加高效的监听 IO 事件的 <i>system call</i> 被开发了出来.<br />
 </p>
 </div>
 </div>
 </div>
-<script src="https://giscus.app/client.js"
-        data-repo="HarumiKiyama/HarumiKiyama.github.io"
-        data-repo-id="MDEwOlJlcG9zaXRvcnkxMTcxMjczMjQ="
-        data-category="[ENTER CATEGORY NAME HERE]"
-        data-category-id="[ENTER CATEGORY ID HERE]"
-        data-mapping="pathname"
-        data-strict="0"
-        data-reactions-enabled="1"
-        data-emit-metadata="0"
-        data-input-position="bottom"
-        data-theme="light_high_contrast"
-        data-lang="en"
-        crossorigin="anonymous"
-        async>
-   </script><div id="postamble" class="status">
-<hr class="Solid">
-                                   <div class="info">
-                                     <span class="author">Author: Harumi Kiyama (<a href="mailto:lucius0720@hotmail.com">lucius0720@hotmail.com</a>)</span>
-                                     <span class="date">Create Date: 2024-08-14</span>
-                                     <span class="date">Last modified: 2024-08-19 Mon 08:21</span>
-                                     <span>Creator: Emacs 31.0.50 (Org mode 9.7.9)</span>
-                                   </div>
+<div id="postamble" class="status">
+<hr class="Solid"><div class="info">Author: Harumi Kiyama
+<span class="brand"><img src="/static/emacs.png" alt="Emacs"/>
+<img src="/static/orgmode.png" width="51" alt="Org"/></span></div>
 </div>
 </body>
 </html>

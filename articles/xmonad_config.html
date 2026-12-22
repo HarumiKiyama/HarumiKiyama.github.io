@@ -3,13 +3,12 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2024-10-24 Thu 10:18 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>xmonad 的配置</title>
 <meta name="author" content="Harumi Kiyama" />
 <meta name="generator" content="Org Mode" />
-<style type="text/css">
+<style>
   #content { max-width: 60em; margin: auto; }
   .title  { text-align: center;
              margin-bottom: .2em; }
@@ -193,30 +192,24 @@
     { background-color: #ffff00; color: #000000; font-weight: bold; }
   .org-svg { }
 </style>
-<link rel="stylesheet" type="text/css" href="/css/styles.css" />
-                                    <link rel="stylesheet" type="text/css" href="/css/htmlize.css" />
-                                    <script src="/scripts/script.js"></script>
-                                    <script src="/scripts/toc.js"></script>
+<link rel="stylesheet" href="/css/styles.css"/>
+<link rel="stylesheet" href="/css/htmlize.css"/>
+<script src="/scripts/script.js"></script><script src="/scripts/toc.js"></script>
 </head>
 <body>
 <div id="preamble" class="status">
-<nav class="nav">
-                                     <a href="/index.html" class="button">Home</a>
-                                     <a href="/rss.xml" class="button">RSS</a>
-                                     <a href="/about_me.html" class="button">About</a>
-                                   </nav>
-                                   <hr>
+<nav class="nav"><a href="/index.html" class="button">Home</a>
+<a href="/rss.xml" class="button">RSS</a> <a href="/about_me.html" class="button">About</a></nav><hr>
 </div>
 <div id="content" class="content">
 <h1 class="title">xmonad 的配置</h1>
-<div class="post-status"><span><i class='bx bx-calendar'></i>
-<span>2024-08-14</span></span>
-<span><i class='bx bx-edit'></i><span>2024-08-25 Sun 10:32</span></span></div><p>
-虽然从刚刚开始当程序员的那一年就开始用 xmonad 了，但是对于 xmonad 的配置却一直不怎么会，今天花了几个小时，总算是稍微学了一些皮毛。
-把自己的配置附录一下吧。
+<div class="post-status">2024-08-14</div>
+<p>
+虽然从刚刚开始当程序员的那一年就开始用 xmonad 了，但是对于 xmonad 的配置却一直不怎么会，今天花了几个小时，总算是稍微学了一些皮毛。<br />
+把自己的配置附录一下吧。<br />
 </p>
 <div class="org-src-container">
-<pre class="src src-haskell"><code>import XMonad
+<pre class="src src-haskell">import XMonad
 import XMonad.Util.EZConfig(additionalKeys)
 import XMonad.Util.Run(spawnPipe)
 import XMonad.Config.Desktop
@@ -242,32 +235,14 @@ main = do
         ((mod4Mask, xK_Up), spawn "amixer set Master 2%+ unmute"),
         ((mod4Mask, xK_Down), spawn "amixer set Master 2%- unmute")
     ]
-</code></pre>
+
+</pre>
 </div>
 </div>
-<script src="https://giscus.app/client.js"
-        data-repo="HarumiKiyama/HarumiKiyama.github.io"
-        data-repo-id="MDEwOlJlcG9zaXRvcnkxMTcxMjczMjQ="
-        data-category="[ENTER CATEGORY NAME HERE]"
-        data-category-id="[ENTER CATEGORY ID HERE]"
-        data-mapping="pathname"
-        data-strict="0"
-        data-reactions-enabled="1"
-        data-emit-metadata="0"
-        data-input-position="bottom"
-        data-theme="light_high_contrast"
-        data-lang="en"
-        crossorigin="anonymous"
-        async>
-   </script><div id="postamble" class="status">
-<hr class="Solid">
-                                   <div class="info">
-                                     <span class="author">Author: Harumi Kiyama (<a href="mailto:lucius0720@hotmail.com">lucius0720@hotmail.com</a>)</span>
-                                     <span class="brand">
-                                       <img src="/static/emacs.png" alt="emacs.png"/>
-                                       <img src="/static/orgmode.png" alt="orgmode.png"  width="51" >
-                                     </span>
-                                   </div>
+<div id="postamble" class="status">
+<hr class="Solid"><div class="info">Author: Harumi Kiyama
+<span class="brand"><img src="/static/emacs.png" alt="Emacs"/>
+<img src="/static/orgmode.png" width="51" alt="Org"/></span></div>
 </div>
 </body>
 </html>

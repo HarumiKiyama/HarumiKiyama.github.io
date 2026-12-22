@@ -3,13 +3,12 @@
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<!-- 2024-08-23 Fri 17:36 -->
 <meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>计算机系统核心概念及软硬件实现</title>
 <meta name="author" content="Harumi Kiyama" />
 <meta name="generator" content="Org Mode" />
-<style type="text/css">
+<style>
   #content { max-width: 60em; margin: auto; }
   .title  { text-align: center;
              margin-bottom: .2em; }
@@ -193,581 +192,557 @@
     { background-color: #ffff00; color: #000000; font-weight: bold; }
   .org-svg { }
 </style>
-<link rel="stylesheet" type="text/css" href="/css/styles.css" />
-                                    <link rel="stylesheet" type="text/css" href="/css/htmlize.css" />
-                                    <script src="/scripts/script.js"></script>
-                                    <script src="/scripts/toc.js"></script>
+<link rel="stylesheet" href="/css/styles.css"/>
+<link rel="stylesheet" href="/css/htmlize.css"/>
+<script src="/scripts/script.js"></script><script src="/scripts/toc.js"></script>
 </head>
 <body>
 <div id="preamble" class="status">
-<nav class="nav">
-                                     <a href="/index.html" class="button">Home</a>
-                                     <a href="/rss.xml" class="button">RSS</a>
-                                     <a href="/about_me.html" class="button">About</a>
-                                   </nav>
-                                   <hr>
+<nav class="nav"><a href="/index.html" class="button">Home</a>
+<a href="/rss.xml" class="button">RSS</a> <a href="/about_me.html" class="button">About</a></nav><hr>
 </div>
 <div id="content" class="content">
 <h1 class="title">计算机系统核心概念及软硬件实现</h1>
-<div class="post-status"><span><i class='bx bx-calendar'></i>
-<span>2024-08-14</span></span>
-<span><i class='bx bx-edit'></i><span>2024-08-19 Mon 08:21</span></span></div><div id="table-of-contents" role="doc-toc">
+<div class="post-status">2024-08-14</div>
+<div id="table-of-contents" role="doc-toc">
 <h2>Table of Contents</h2>
 <div id="text-table-of-contents" role="doc-toc">
 <ul>
-<li><a href="#org40d966d">1. App7 层(应用层)</a></li>
-<li><a href="#org47aa106">2. HOL6 层(高级语言层)</a>
+<li><a href="#org63727f1">App7 层(应用层)</a></li>
+<li><a href="#orgab01238">HOL6 层(高级语言层)</a>
 <ul>
-<li><a href="#orgc9c8f98">2.1. 变量</a></li>
-<li><a href="#org5a57546">2.2. 控制流</a></li>
-<li><a href="#org1fef803">2.3. 函数</a></li>
-<li><a href="#orgc78f2d0">2.4. 递归</a></li>
-<li><a href="#org258c1f0">2.5. 动态内存分配</a></li>
+<li><a href="#orgf26e91f">变量</a></li>
+<li><a href="#org333ecf3">控制流</a></li>
+<li><a href="#org93164d5">函数</a></li>
+<li><a href="#org33d6533">递归</a></li>
+<li><a href="#org7a4289d">动态内存分配</a></li>
 </ul>
 </li>
-<li><a href="#org6335002">3. ISA3 层(指令集架构层)</a>
+<li><a href="#org9fad129">ISA3 层(指令集架构层)</a>
 <ul>
-<li><a href="#orgbc171c0">3.1. 信息的表示</a></li>
-<li><a href="#org8f166d0">3.2. 计算机体系结构</a>
+<li><a href="#org641851a">信息的表示</a></li>
+<li><a href="#orgd832d67">计算机体系结构</a>
 <ul>
-<li><a href="#org3e3f1cf">3.2.1. 4.1 和 4.2</a></li>
-<li><a href="#org9fbbe84">3.2.2. 4.3 冯诺伊曼机器</a></li>
-<li><a href="#org4a20744">3.2.3. 4.4 ISA3 层编程</a></li>
-</ul>
-</li>
-</ul>
-</li>
-<li><a href="#org9aed2fa">4. Asmb5 层(汇编层)</a>
-<ul>
-<li><a href="#orga5c8efb">4.1. 汇编语言</a></li>
-<li><a href="#org7e74ee8">4.2. 编译到汇编层</a>
-<ul>
-<li><a href="#org72efcb8">4.2.1. 栈寻址和局部变量</a></li>
-<li><a href="#orgef2b8dd">4.2.2. 转移指令和控制流</a></li>
-<li><a href="#org4ebaa6c">4.2.3. 函数调用和参数</a></li>
-<li><a href="#org006ba72">4.2.4. 变址寻址和数组</a></li>
-<li><a href="#orgb9ae85a">4.2.5. 动态内存分配</a></li>
-</ul>
-</li>
-<li><a href="#org8510d30">4.3. 语言翻译原理</a></li>
-</ul>
-</li>
-<li><a href="#org138226e">5. OS4 层(操作系统层)</a>
-<ul>
-<li><a href="#org5f3f650">5.1. 进程管理</a>
-<ul>
-<li><a href="#orgcf7390d">5.1.1. 装载器</a></li>
-<li><a href="#org55989b1">5.1.2. 陷阱</a></li>
-<li><a href="#orgc4fd5f5">5.1.3. 并发进程</a></li>
-<li><a href="#org5a51729">5.1.4. 并发处理程序</a></li>
-</ul>
-</li>
-<li><a href="#org0e20a98">5.2. 储存管理</a>
-<ul>
-<li><a href="#orgc6196c9">5.2.1. 内存管理</a></li>
-<li><a href="#orga4ae5e7">5.2.2. 文件管理</a></li>
+<li><a href="#org2ae1f81">4.1 和 4.2</a></li>
+<li><a href="#org979e188">4.3 冯诺伊曼机器</a></li>
+<li><a href="#org343dca3">4.4 ISA3 层编程</a></li>
 </ul>
 </li>
 </ul>
 </li>
-<li><a href="#orge41a422">6. LG1 层(逻辑门层)</a>
+<li><a href="#orgcd55410">Asmb5 层(汇编层)</a>
 <ul>
-<li><a href="#org325b965">6.1. 组合电路</a></li>
-<li><a href="#orgf9eb5c9">6.2. 时序电路</a></li>
+<li><a href="#org3451d4c">汇编语言</a></li>
+<li><a href="#org927b23a">编译到汇编层</a>
+<ul>
+<li><a href="#org4e7259c">栈寻址和局部变量</a></li>
+<li><a href="#orgf5713e5">转移指令和控制流</a></li>
+<li><a href="#org32b9afa">函数调用和参数</a></li>
+<li><a href="#orgc917c1d">变址寻址和数组</a></li>
+<li><a href="#org0547c43">动态内存分配</a></li>
 </ul>
 </li>
-<li><a href="#org86048b1">7. Mc2 层(微代码层)</a>
+<li><a href="#org42d9761">语言翻译原理</a></li>
+</ul>
+</li>
+<li><a href="#org12dbf1a">OS4 层(操作系统层)</a>
 <ul>
-<li><a href="#org855e63f">7.1. 计算机组成</a></li>
+<li><a href="#orgfc91226">进程管理</a>
+<ul>
+<li><a href="#orgbe19c8a">装载器</a></li>
+<li><a href="#orgae24081">陷阱</a></li>
+<li><a href="#orgb6876a0">并发进程</a></li>
+<li><a href="#org532bd52">并发处理程序</a></li>
+</ul>
+</li>
+<li><a href="#org49ec8e2">储存管理</a>
+<ul>
+<li><a href="#org502e280">内存管理</a></li>
+<li><a href="#org05cd3c9">文件管理</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a href="#org06c1d71">LG1 层(逻辑门层)</a>
+<ul>
+<li><a href="#org4788b4c">组合电路</a></li>
+<li><a href="#org9a34fd1">时序电路</a></li>
+</ul>
+</li>
+<li><a href="#org589ce17">Mc2 层(微代码层)</a>
+<ul>
+<li><a href="#org075768e">计算机组成</a></li>
 </ul>
 </li>
 </ul>
 </div>
 </div>
-<div id="outline-container-org40d966d" class="outline-2">
-<h2 id="org40d966d"><span class="section-number-2">1.</span> App7 层(应用层)</h2>
-<div class="outline-text-2" id="text-1">
+<div id="outline-container-org63727f1" class="outline-2">
+<h2 id="org63727f1">App7 层(应用层)</h2>
+<div class="outline-text-2" id="text-org63727f1">
 <p>
-论述一些软件的使用,可以跳过
+论述一些软件的使用,可以跳过<br />
 </p>
 </div>
 </div>
-<div id="outline-container-org47aa106" class="outline-2">
-<h2 id="org47aa106"><span class="section-number-2">2.</span> HOL6 层(高级语言层)</h2>
-<div class="outline-text-2" id="text-2">
+<div id="outline-container-orgab01238" class="outline-2">
+<h2 id="orgab01238">HOL6 层(高级语言层)</h2>
+<div class="outline-text-2" id="text-orgab01238">
 <p>
-以 C++为例子论述高级语言的一些性质,具体的
+以 C++为例子论述高级语言的一些性质,具体的<br />
 </p>
 </div>
-<div id="outline-container-orgc9c8f98" class="outline-3">
-<h3 id="orgc9c8f98"><span class="section-number-3">2.1.</span> 变量</h3>
-<div class="outline-text-3" id="text-2-1">
+<div id="outline-container-orgf26e91f" class="outline-3">
+<h3 id="orgf26e91f">变量</h3>
+<div class="outline-text-3" id="text-orgf26e91f">
 <ul class="org-ul">
-<li>论述了 C++编译器执行的基本功能</li>
-<li>C++的内存模型</li>
-<li>全局变量和赋值语句</li>
+<li>论述了 C++编译器执行的基本功能<br /></li>
+<li>C++的内存模型<br /></li>
+<li>全局变量和赋值语句<br /></li>
 </ul>
 </div>
 </div>
-<div id="outline-container-org5a57546" class="outline-3">
-<h3 id="org5a57546"><span class="section-number-3">2.2.</span> 控制流</h3>
+<div id="outline-container-org333ecf3" class="outline-3">
+<h3 id="org333ecf3">控制流</h3>
 </div>
-<div id="outline-container-org1fef803" class="outline-3">
-<h3 id="org1fef803"><span class="section-number-3">2.3.</span> 函数</h3>
+<div id="outline-container-org93164d5" class="outline-3">
+<h3 id="org93164d5">函数</h3>
 </div>
-<div id="outline-container-orgc78f2d0" class="outline-3">
-<h3 id="orgc78f2d0"><span class="section-number-3">2.4.</span> 递归</h3>
+<div id="outline-container-org33d6533" class="outline-3">
+<h3 id="org33d6533">递归</h3>
 </div>
-<div id="outline-container-org258c1f0" class="outline-3">
-<h3 id="org258c1f0"><span class="section-number-3">2.5.</span> 动态内存分配</h3>
+<div id="outline-container-org7a4289d" class="outline-3">
+<h3 id="org7a4289d">动态内存分配</h3>
 </div>
 </div>
-<div id="outline-container-org6335002" class="outline-2">
-<h2 id="org6335002"><span class="section-number-2">3.</span> ISA3 层(指令集架构层)</h2>
-<div class="outline-text-2" id="text-3">
+<div id="outline-container-org9fad129" class="outline-2">
+<h2 id="org9fad129">ISA3 层(指令集架构层)</h2>
+<div class="outline-text-2" id="text-org9fad129">
 </div>
-<div id="outline-container-orgbc171c0" class="outline-3">
-<h3 id="orgbc171c0"><span class="section-number-3">3.1.</span> 信息的表示</h3>
-<div class="outline-text-3" id="text-3-1">
+<div id="outline-container-org641851a" class="outline-3">
+<h3 id="org641851a">信息的表示</h3>
+<div class="outline-text-3" id="text-org641851a">
 <p>
-描述了计算机中数据是如何保存的以及数据之间是如何进行运算的.计算机如何表示浮点数这部分内容很不错.
+描述了计算机中数据是如何保存的以及数据之间是如何进行运算的.计算机如何表示浮点数这部分内容很不错.<br />
 </p>
 </div>
 </div>
-<div id="outline-container-org8f166d0" class="outline-3">
-<h3 id="org8f166d0"><span class="section-number-3">3.2.</span> 计算机体系结构</h3>
-<div class="outline-text-3" id="text-3-2">
+<div id="outline-container-orgd832d67" class="outline-3">
+<h3 id="orgd832d67">计算机体系结构</h3>
+<div class="outline-text-3" id="text-orgd832d67">
 </div>
-<div id="outline-container-org3e3f1cf" class="outline-4">
-<h4 id="org3e3f1cf"><span class="section-number-4">3.2.1.</span> 4.1 和 4.2</h4>
-<div class="outline-text-4" id="text-3-2-1">
+<div id="outline-container-org2ae1f81" class="outline-4">
+<h4 id="org2ae1f81">4.1 和 4.2</h4>
+<div class="outline-text-4" id="text-org2ae1f81">
 <p>
-主要表述 pep8 的体系结构,比较详细,看的时候只要把握大概就好了.在做习题的时候会加深理解的.
+主要表述 pep8 的体系结构,比较详细,看的时候只要把握大概就好了.在做习题的时候会加深理解的.<br />
 </p>
 </div>
 </div>
-<div id="outline-container-org9fbbe84" class="outline-4">
-<h4 id="org9fbbe84"><span class="section-number-4">3.2.2.</span> 4.3 冯诺伊曼机器</h4>
-<div class="outline-text-4" id="text-3-2-2">
+<div id="outline-container-org979e188" class="outline-4">
+<h4 id="org979e188">4.3 冯诺伊曼机器</h4>
+<div class="outline-text-4" id="text-org979e188">
 <p>
-讲述了冯诺伊曼机器的执行步骤,具体如下:
-加载机器语言程序
-初始化 PC 和 SP
-do{
-	取下一条指令
-    指令指示符解码
-    递增 PC
-    执行取出的指令
-} while (没有执行停止指令)
+讲述了冯诺伊曼机器的执行步骤,具体如下:<br />
+加载机器语言程序<br />
+初始化 PC 和 SP<br />
+do{<br />
+	取下一条指令<br />
+    指令指示符解码<br />
+    递增 PC<br />
+    执行取出的指令<br />
+} while (没有执行停止指令)<br />
 </p>
 </div>
 </div>
-<div id="outline-container-org4a20744" class="outline-4">
-<h4 id="org4a20744"><span class="section-number-4">3.2.3.</span> 4.4 ISA3 层编程</h4>
-<div class="outline-text-4" id="text-3-2-3">
+<div id="outline-container-org343dca3" class="outline-4">
+<h4 id="org343dca3">4.4 ISA3 层编程</h4>
+<div class="outline-text-4" id="text-org343dca3">
 <p>
-描述了怎么样使用机器码给 pep8 编程 可以跳过,之后在 Asmb5 层进行编程
+描述了怎么样使用机器码给 pep8 编程 可以跳过,之后在 Asmb5 层进行编程<br />
 </p>
 </div>
 </div>
 </div>
 </div>
-<div id="outline-container-org9aed2fa" class="outline-2">
-<h2 id="org9aed2fa"><span class="section-number-2">4.</span> Asmb5 层(汇编层)</h2>
-<div class="outline-text-2" id="text-4">
+<div id="outline-container-orgcd55410" class="outline-2">
+<h2 id="orgcd55410">Asmb5 层(汇编层)</h2>
+<div class="outline-text-2" id="text-orgcd55410">
 </div>
-<div id="outline-container-orga5c8efb" class="outline-3">
-<h3 id="orga5c8efb"><span class="section-number-3">4.1.</span> 汇编语言</h3>
-<div class="outline-text-3" id="text-4-1">
+<div id="outline-container-org3451d4c" class="outline-3">
+<h3 id="org3451d4c">汇编语言</h3>
+<div class="outline-text-3" id="text-org3451d4c">
 <p>
-汇编层即是对 ISA3 层次的抽象.隐藏了 ISA3 层的细节.
-汇编语言的语句可以分成两种类型助记符语句(指令),伪操作(即点命令,汇编器指示字,数据)
-汇编语言消除了程序中需要手工确定数据和指令地址的问题(这个是最痛苦的)
-高级语言层的变量对应与汇编层的内存地址, 在汇编层唯一的类型是位,某种意义上算是完全的动态类型
+汇编层即是对 ISA3 层次的抽象.隐藏了 ISA3 层的细节.<br />
+汇编语言的语句可以分成两种类型助记符语句(指令),伪操作(即点命令,汇编器指示字,数据)<br />
+汇编语言消除了程序中需要手工确定数据和指令地址的问题(这个是最痛苦的)<br />
+高级语言层的变量对应与汇编层的内存地址, 在汇编层唯一的类型是位,某种意义上算是完全的动态类型<br />
 </p>
 </div>
 </div>
-<div id="outline-container-org7e74ee8" class="outline-3">
-<h3 id="org7e74ee8"><span class="section-number-3">4.2.</span> 编译到汇编层</h3>
-<div class="outline-text-3" id="text-4-2">
+<div id="outline-container-org927b23a" class="outline-3">
+<h3 id="org927b23a">编译到汇编层</h3>
+<div class="outline-text-3" id="text-org927b23a">
 <p>
-主要讲解 C++和汇编语言之间的关系,C++的语句如何在汇编层实现
+主要讲解 C++和汇编语言之间的关系,C++的语句如何在汇编层实现<br />
 </p>
 </div>
-<div id="outline-container-org72efcb8" class="outline-4">
-<h4 id="org72efcb8"><span class="section-number-4">4.2.1.</span> 栈寻址和局部变量</h4>
-<div class="outline-text-4" id="text-4-2-1">
+<div id="outline-container-org4e7259c" class="outline-4">
+<h4 id="org4e7259c">栈寻址和局部变量</h4>
+<div class="outline-text-4" id="text-org4e7259c">
 <p>
-讲述了汇编层如何进行栈寻址的,以及数据出栈入栈的操作
-要翻译程序的局部变量,编译器要:
-</p>
-<ul class="org-ul">
-<li>用 SUBSP 分配内存</li>
-<li>用栈相对寻址访问局部变量</li>
-<li>用 ADDSP 释放存储</li>
-</ul>
-</div>
-</div>
-<div id="outline-container-orgef2b8dd" class="outline-4">
-<h4 id="orgef2b8dd"><span class="section-number-4">4.2.2.</span> 转移指令和控制流</h4>
-<div class="outline-text-4" id="text-4-2-2">
-<p>
-讲述了 pep8 的 8 个条件分支指令,每个条件分支检测 4 个状态位 N,Z,V,C 中的一个或者两个.
-之后描述了如何用这个 8 个分支指令来实现 C++的 if 语句,if/else 语句,while 循环,do 循环,for 循环
-</p>
-</div>
-</div>
-<div id="outline-container-org4ebaa6c" class="outline-4">
-<h4 id="org4ebaa6c"><span class="section-number-4">4.2.3.</span> 函数调用和参数</h4>
-<div class="outline-text-4" id="text-4-2-3">
-<p>
-C++层面的函数调用如何在汇编层面完成
+讲述了汇编层如何进行栈寻址的,以及数据出栈入栈的操作<br />
+要翻译程序的局部变量,编译器要:<br />
 </p>
 <ul class="org-ul">
-<li>无参空函数的调用
-以无参空函数为例子讲解了汇编层面的 CALL 指令和 RETn 指令如何配合完成函数调用的.</li>
-<li>全局变量翻译传值调用参数
-具体步骤如下:
+<li>用 SUBSP 分配内存<br /></li>
+<li>用栈相对寻址访问局部变量<br /></li>
+<li>用 ADDSP 释放存储<br /></li>
+</ul>
+</div>
+</div>
+<div id="outline-container-orgf5713e5" class="outline-4">
+<h4 id="orgf5713e5">转移指令和控制流</h4>
+<div class="outline-text-4" id="text-orgf5713e5">
+<p>
+讲述了 pep8 的 8 个条件分支指令,每个条件分支检测 4 个状态位 N,Z,V,C 中的一个或者两个.<br />
+之后描述了如何用这个 8 个分支指令来实现 C++的 if 语句,if/else 语句,while 循环,do 循环,for 循环<br />
+</p>
+</div>
+</div>
+<div id="outline-container-org32b9afa" class="outline-4">
+<h4 id="org32b9afa">函数调用和参数</h4>
+<div class="outline-text-4" id="text-org32b9afa">
+<p>
+C++层面的函数调用如何在汇编层面完成<br />
+</p>
+<ul class="org-ul">
+<li>无参空函数的调用<br />
+以无参空函数为例子讲解了汇编层面的 CALL 指令和 RETn 指令如何配合完成函数调用的.<br /></li>
+<li>全局变量翻译传值调用参数<br />
+具体步骤如下:<br />
 <ol class="org-ol">
-<li>调用压入实参(执行 SUBSP)</li>
-<li>调用压入返回地址(执行 CALL)</li>
-<li>被调用分配局部变量(执行 SUBSP)</li>
-<li>被调用执行它的函数体</li>
-<li>被调用释放局部变量,弹出返回地址(执行 RETn)</li>
-<li>调用弹出实参(执行 ADDSP)</li>
+<li>调用压入实参(执行 SUBSP)<br /></li>
+<li>调用压入返回地址(执行 CALL)<br /></li>
+<li>被调用分配局部变量(执行 SUBSP)<br /></li>
+<li>被调用执行它的函数体<br /></li>
+<li>被调用释放局部变量,弹出返回地址(执行 RETn)<br /></li>
+<li>调用弹出实参(执行 ADDSP)<br /></li>
 </ol></li>
-<li>用局部变量翻译传值调用参数
-和全局变量不同的地方在于使用栈相对寻址的</li>
-<li>翻译非空函数调用
-较前两个多了压入返回值的存储空间和释放返回值储存空间这一步.</li>
-<li>用全局变量翻译传引用调用参数
-和传值调用最大的不同在于,传引用调用会把实参的地址压入栈中,然后通过栈相对间接寻址找到操作数</li>
-<li>用局部变量翻译传引用调用参数
-通过把栈指针的值与局部变量的栈相对值相加,得到局部变量的绝对地址,然后同全局变量翻译</li>
-<li>翻译布尔类型
-C++直到 1996 年都没有 bool 类型</li>
+<li>用局部变量翻译传值调用参数<br />
+和全局变量不同的地方在于使用栈相对寻址的<br /></li>
+<li>翻译非空函数调用<br />
+较前两个多了压入返回值的存储空间和释放返回值储存空间这一步.<br /></li>
+<li>用全局变量翻译传引用调用参数<br />
+和传值调用最大的不同在于,传引用调用会把实参的地址压入栈中,然后通过栈相对间接寻址找到操作数<br /></li>
+<li>用局部变量翻译传引用调用参数<br />
+通过把栈指针的值与局部变量的栈相对值相加,得到局部变量的绝对地址,然后同全局变量翻译<br /></li>
+<li>翻译布尔类型<br />
+C++直到 1996 年都没有 bool 类型<br /></li>
 </ul>
 </div>
 </div>
-<div id="outline-container-org006ba72" class="outline-4">
-<h4 id="org006ba72"><span class="section-number-4">4.2.4.</span> 变址寻址和数组</h4>
-<div class="outline-text-4" id="text-4-2-4">
+<div id="outline-container-orgc917c1d" class="outline-4">
+<h4 id="orgc917c1d">变址寻址和数组</h4>
+<div class="outline-text-4" id="text-orgc917c1d">
 <ul class="org-ul">
-<li>作为全局变量的数组
-使用.BLOCK n 给数组分配储存空间,n 是数组占用的总字节数
-通过把索引乘以每个单元的字节数装入变址寄存器来访问数组元素,使用变址寻址</li>
-<li>作为局部变量的数组
-使用 SUBSP 对数组进行分配,用 ADDSP 释放
-通过把索引装入变址寄存器来访问数组元素,把索引乘以每个单元的字节数,使用栈变址寻址</li>
-<li>作为参数传递的数组
-考虑到效率,C++中对于数组默认是传引用调用
-数组第一个元素的地址压入运行时栈,对于局部数组,使用 MOVSPA 后面采用立即数寻址的 ADDA,
-对于全局数组,使用立即数寻址的 LDA
-通过把索引装入变址寄存器来访问数组元素,将索引乘以每个单元的字节数,使用栈变址间接寻址</li>
-<li>翻译 switch 语句
-编译器生成转移表,然后使用变址寻址的方式进行寻址</li>
+<li>作为全局变量的数组<br />
+使用.BLOCK n 给数组分配储存空间,n 是数组占用的总字节数<br />
+通过把索引乘以每个单元的字节数装入变址寄存器来访问数组元素,使用变址寻址<br /></li>
+<li>作为局部变量的数组<br />
+使用 SUBSP 对数组进行分配,用 ADDSP 释放<br />
+通过把索引装入变址寄存器来访问数组元素,把索引乘以每个单元的字节数,使用栈变址寻址<br /></li>
+<li>作为参数传递的数组<br />
+考虑到效率,C++中对于数组默认是传引用调用<br />
+数组第一个元素的地址压入运行时栈,对于局部数组,使用 MOVSPA 后面采用立即数寻址的 ADDA,<br />
+对于全局数组,使用立即数寻址的 LDA<br />
+通过把索引装入变址寄存器来访问数组元素,将索引乘以每个单元的字节数,使用栈变址间接寻址<br /></li>
+<li>翻译 switch 语句<br />
+编译器生成转移表,然后使用变址寻址的方式进行寻址<br /></li>
 </ul>
 </div>
 </div>
-<div id="outline-container-orgb9ae85a" class="outline-4">
-<h4 id="orgb9ae85a"><span class="section-number-4">4.2.5.</span> 动态内存分配</h4>
-<div class="outline-text-4" id="text-4-2-5">
+<div id="outline-container-org0547c43" class="outline-4">
+<h4 id="org0547c43">动态内存分配</h4>
+<div class="outline-text-4" id="text-org0547c43">
 <p>
-讲述编译器怎样翻译指针和结构(struct)
+讲述编译器怎样翻译指针和结构(struct)<br />
 </p>
 <ul class="org-ul">
-<li>翻译全局指针
-用.BLOCK 2 给指针分配储存空间,因为一个地址占用 2 字节
-在 heap 中分配指针指向的单元
-用直接寻址访问指针
-用间接寻址访问指针指向的单元</li>
-<li>翻译局部指针
-使用 SUBSP 在运行时栈给指针分配储存空间,用 ADDSP 释放储存空间
-用栈相对寻址访问指针
-用栈相对间接寻址访问指针指向的单元</li>
-<li>翻译结构
-在 Asmb5 层结构非常像数组,结构的字段名对应该字段距离结构第一个字节的偏移量.
-结构的每个字段等于它距离结构第一个字节的偏移量
-用.BLOCK n 给结构分配储存空间,n 是结构占用的总字节数
-用立即数寻址把字段的偏移量装入变址寄存器,后面跟一条使用变址寻址方式的指令来访问结构的字段.</li>
-<li>翻译链式数据结构
-结点的字段名等于字段距离节点第一个字节的偏移量,把偏移量装入变址寄存器
-访问结点字段的指令使用栈变址间接寻址的</li>
+<li>翻译全局指针<br />
+用.BLOCK 2 给指针分配储存空间,因为一个地址占用 2 字节<br />
+在 heap 中分配指针指向的单元<br />
+用直接寻址访问指针<br />
+用间接寻址访问指针指向的单元<br /></li>
+<li>翻译局部指针<br />
+使用 SUBSP 在运行时栈给指针分配储存空间,用 ADDSP 释放储存空间<br />
+用栈相对寻址访问指针<br />
+用栈相对间接寻址访问指针指向的单元<br /></li>
+<li>翻译结构<br />
+在 Asmb5 层结构非常像数组,结构的字段名对应该字段距离结构第一个字节的偏移量.<br />
+结构的每个字段等于它距离结构第一个字节的偏移量<br />
+用.BLOCK n 给结构分配储存空间,n 是结构占用的总字节数<br />
+用立即数寻址把字段的偏移量装入变址寄存器,后面跟一条使用变址寻址方式的指令来访问结构的字段.<br /></li>
+<li>翻译链式数据结构<br />
+结点的字段名等于字段距离节点第一个字节的偏移量,把偏移量装入变址寄存器<br />
+访问结点字段的指令使用栈变址间接寻址的<br /></li>
 </ul>
 </div>
 </div>
 </div>
-<div id="outline-container-org8510d30" class="outline-3">
-<h3 id="org8510d30"><span class="section-number-3">4.3.</span> 语言翻译原理</h3>
-<div class="outline-text-3" id="text-4-3">
+<div id="outline-container-org42d9761" class="outline-3">
+<h3 id="org42d9761">语言翻译原理</h3>
+<div class="outline-text-3" id="text-org42d9761">
 <p>
-计算机科学的基本问题,什么能够被自动化,人工语言的自动化翻译是计算机科学的核心.
-语言翻译可以分成词法分析,语法分析和代码生成三个步骤
-计算机语言的语法是一个程序要成为合法的语言程序必须要遵守的一套规则.语法包含 4 个人部分:
+计算机科学的基本问题,什么能够被自动化,人工语言的自动化翻译是计算机科学的核心.<br />
+语言翻译可以分成词法分析,语法分析和代码生成三个步骤<br />
+计算机语言的语法是一个程序要成为合法的语言程序必须要遵守的一套规则.语法包含 4 个人部分:<br />
 </p>
 <ul class="org-ul">
-<li>N, 一个非终结字符表</li>
-<li>T, 一个终结字符表</li>
-<li>P, 一套产生式规则</li>
-<li>S, 初始符, 为 N 的一个元素</li>
+<li>N, 一个非终结字符表<br /></li>
+<li>T, 一个终结字符表<br /></li>
+<li>P, 一套产生式规则<br /></li>
+<li>S, 初始符, 为 N 的一个元素<br /></li>
 </ul>
 <p>
-词法分析即是把一串终结字符,转换为非终结字符
-语法分析即是根据产生式规则校验词法分析产生的非终结字符
+词法分析即是把一串终结字符,转换为非终结字符<br />
+语法分析即是根据产生式规则校验词法分析产生的非终结字符<br />
 </p>
 </div>
 </div>
 </div>
-<div id="outline-container-org138226e" class="outline-2">
-<h2 id="org138226e"><span class="section-number-2">5.</span> OS4 层(操作系统层)</h2>
-<div class="outline-text-2" id="text-5">
+<div id="outline-container-org12dbf1a" class="outline-2">
+<h2 id="org12dbf1a">OS4 层(操作系统层)</h2>
+<div class="outline-text-2" id="text-org12dbf1a">
 <p>
-操作系统的目的是向高级语言提供一个更加方便的环境,并且有效分配系统资源(CPU 时间,主存,磁盘存储器)
+操作系统的目的是向高级语言提供一个更加方便的环境,并且有效分配系统资源(CPU 时间,主存,磁盘存储器)<br />
 </p>
 </div>
-<div id="outline-container-org5f3f650" class="outline-3">
-<h3 id="org5f3f650"><span class="section-number-3">5.1.</span> 进程管理</h3>
-<div class="outline-text-3" id="text-5-1">
+<div id="outline-container-orgfc91226" class="outline-3">
+<h3 id="orgfc91226">进程管理</h3>
+<div class="outline-text-3" id="text-orgfc91226">
 </div>
-<div id="outline-container-orgcf7390d" class="outline-4">
-<h4 id="orgcf7390d"><span class="section-number-4">5.1.1.</span> 装载器</h4>
-<div class="outline-text-4" id="text-5-1-1">
+<div id="outline-container-orgbe19c8a" class="outline-4">
+<h4 id="orgbe19c8a">装载器</h4>
+<div class="outline-text-4" id="text-orgbe19c8a">
 <p>
-操作系统必须把适当的程序装载到主存并把 CPU 的控制交给这个程序来执行
-</p>
-</div>
-</div>
-<div id="outline-container-org55989b1" class="outline-4">
-<h4 id="org55989b1"><span class="section-number-4">5.1.2.</span> 陷阱</h4>
-<div class="outline-text-4" id="text-5-1-2">
-<p>
-某些在 ISA3 层没有的指令,当计算机取出具有这样一些操作码的指令时,会触发陷阱,调用操作系统提供的接口,来进行操作
+操作系统必须把适当的程序装载到主存并把 CPU 的控制交给这个程序来执行<br />
 </p>
 </div>
 </div>
-<div id="outline-container-orgc4fd5f5" class="outline-4">
-<h4 id="orgc4fd5f5"><span class="section-number-4">5.1.3.</span> 并发进程</h4>
-<div class="outline-text-4" id="text-5-1-3">
+<div id="outline-container-orgae24081" class="outline-4">
+<h4 id="orgae24081">陷阱</h4>
+<div class="outline-text-4" id="text-orgae24081">
 <p>
-中断分为两种
+某些在 ISA3 层没有的指令,当计算机取出具有这样一些操作码的指令时,会触发陷阱,调用操作系统提供的接口,来进行操作<br />
+</p>
+</div>
+</div>
+<div id="outline-container-orgb6876a0" class="outline-4">
+<h4 id="orgb6876a0">并发进程</h4>
+<div class="outline-text-4" id="text-orgb6876a0">
+<p>
+中断分为两种<br />
 </p>
 <ul class="org-ul">
-<li>同步中断
-每次执行进程中断时是同时发生的,中断和代码是同步的.</li>
-<li>异步中断
-执行时发生的时间不可预测,常见的原因是超时,I/O 完成
+<li>同步中断<br />
+每次执行进程中断时是同时发生的,中断和代码是同步的.<br /></li>
+<li>异步中断<br />
+执行时发生的时间不可预测,常见的原因是超时,I/O 完成<br />
 <ul class="org-ul">
-<li>超时
-分时系统只会让进程运行一定的时间间隔,之后中断运行下一个进程</li>
-<li>I/O 完成
-当进程请求 I/O 操作时,会触发中断,运行下一个进程,I/O 操作完成时,中断第二个进程,继续执行第一个进程</li>
+<li>超时<br />
+分时系统只会让进程运行一定的时间间隔,之后中断运行下一个进程<br /></li>
+<li>I/O 完成<br />
+当进程请求 I/O 操作时,会触发中断,运行下一个进程,I/O 操作完成时,中断第二个进程,继续执行第一个进程<br /></li>
 </ul></li>
 </ul>
 </div>
 </div>
-<div id="outline-container-org5a51729" class="outline-4">
-<h4 id="org5a51729"><span class="section-number-4">5.1.4.</span> 并发处理程序</h4>
-<div class="outline-text-4" id="text-5-1-4">
+<div id="outline-container-org532bd52" class="outline-4">
+<h4 id="org532bd52">并发处理程序</h4>
+<div class="outline-text-4" id="text-org532bd52">
 <p>
-  由于 HOL6 的赋值操作不是原子性的,进程间共享内存会导致出现预期以外的行为,所以需要设置临界区 <code>critical section</code> 即进程在执行该区域时,其他进程不能访问
-临界区需要两段额外的代码段, 入口段和出口段.
+  由于 HOL6 的赋值操作不是原子性的,进程间共享内存会导致出现预期以外的行为,所以需要设置临界区 <code>critical section</code> 即进程在执行该区域时,其他进程不能访问<br />
+临界区需要两段额外的代码段, 入口段和出口段.<br />
 </p>
 <ul class="org-ul">
-<li>入口段
-测试其他进程是否在执行临界区</li>
-<li>出口段
-通知其他进程,该进程已经出了临界区</li>
+<li>入口段<br />
+测试其他进程是否在执行临界区<br /></li>
+<li>出口段<br />
+通知其他进程,该进程已经出了临界区<br /></li>
 </ul>
 </div>
 </div>
 </div>
-<div id="outline-container-org0e20a98" class="outline-3">
-<h3 id="org0e20a98"><span class="section-number-3">5.2.</span> 储存管理</h3>
-<div class="outline-text-3" id="text-5-2">
+<div id="outline-container-org49ec8e2" class="outline-3">
+<h3 id="org49ec8e2">储存管理</h3>
+<div class="outline-text-3" id="text-org49ec8e2">
 <p>
-操作系统如何分配储存空间的
+操作系统如何分配储存空间的<br />
 </p>
 </div>
-<div id="outline-container-orgc6196c9" class="outline-4">
-<h4 id="orgc6196c9"><span class="section-number-4">5.2.1.</span> 内存管理</h4>
-<div class="outline-text-4" id="text-5-2-1">
+<div id="outline-container-org502e280" class="outline-4">
+<h4 id="org502e280">内存管理</h4>
+<div class="outline-text-4" id="text-org502e280">
 </div>
-<ol class="org-ol">
-<li><a id="org94aac02"></a>单通道程序设计 <code>uniprogramming</code><br />
-<div class="outline-text-5" id="text-5-2-1-1">
+<ul class="org-ul">
+<li><a id="orgbe1691a"></a>单通道程序设计 <code>uniprogramming</code><br />
+<div class="outline-text-5" id="text-orgbe1691a">
 <p>
-最简单的内存分配技术,操作系统在内存的一段,应用程序在另一端,系统一次只执行一个作业,每个作业都加载在同一位置
-</p>
-</div>
-</li>
-<li><a id="orgd5e5d2c"></a>优点<br />
-<div class="outline-text-5" id="text-5-2-1-2">
-<p>
-设计简单,系统小,适用于嵌入式系统
+最简单的内存分配技术,操作系统在内存的一段,应用程序在另一端,系统一次只执行一个作业,每个作业都加载在同一位置<br />
 </p>
 </div>
 </li>
-<li><a id="orge2a9242"></a>缺点<br />
-<div class="outline-text-5" id="text-5-2-1-3">
+<li><a id="org4b1557e"></a>优点<br />
+<div class="outline-text-5" id="text-org4b1557e">
 <p>
-CPU 利用率低,作业调度不灵活
+设计简单,系统小,适用于嵌入式系统<br />
 </p>
 </div>
 </li>
-<li><a id="orgf90e422"></a>固定分区多通道程序设计 <code>fixed-partition multiprogramming</code><br />
-<div class="outline-text-5" id="text-5-2-1-4">
+<li><a id="org0e68ea2"></a>缺点<br />
+<div class="outline-text-5" id="text-org0e68ea2">
 <p>
-对单通道的改进,把主存分成了不同的分区,分别储存不同的正在执行的进程.分区的大小不会改变
+CPU 利用率低,作业调度不灵活<br />
 </p>
 </div>
 </li>
-<li><a id="org957c580"></a>缺点<br />
-<div class="outline-text-5" id="text-5-2-1-5">
+<li><a id="orga3796aa"></a>固定分区多通道程序设计 <code>fixed-partition multiprogramming</code><br />
+<div class="outline-text-5" id="text-orga3796aa">
 <p>
-分区不灵活,浪费了内存空间,对更高的层级暴露了过多的细节
+对单通道的改进,把主存分成了不同的分区,分别储存不同的正在执行的进程.分区的大小不会改变<br />
 </p>
 </div>
 </li>
-<li><a id="org343d164"></a>可变分区多通道程序设计 <code>variable-partition multiprogramming</code><br />
-<div class="outline-text-5" id="text-5-2-1-6">
+<li><a id="org6b15ed1"></a>缺点<br />
+<div class="outline-text-5" id="text-org6b15ed1">
 <p>
-对固定分区的改进,操作系统只在作业加载进内存时才设立分区,且分区的大小正好适合作业的大小
+分区不灵活,浪费了内存空间,对更高的层级暴露了过多的细节<br />
 </p>
 </div>
 </li>
-<li><a id="org3d41b66"></a>缺点<br />
-<div class="outline-text-5" id="text-5-2-1-7">
+<li><a id="org5f54c40"></a>可变分区多通道程序设计 <code>variable-partition multiprogramming</code><br />
+<div class="outline-text-5" id="text-org5f54c40">
 <p>
-由于分配的算法,会出现小的内存片段,因为过于小,导致难以分配作业,即使可以通过合并回收内存,仍然是个很耗时的操作
+对固定分区的改进,操作系统只在作业加载进内存时才设立分区,且分区的大小正好适合作业的大小<br />
 </p>
 </div>
 </li>
-<li><a id="orgaf23d27"></a>分页 <code>paging</code><br />
-<div class="outline-text-5" id="text-5-2-1-8">
+<li><a id="org80166bb"></a>缺点<br />
+<div class="outline-text-5" id="text-org80166bb">
 <p>
-对可变分区的改进,把程序分解开,是去适合洞.
+由于分配的算法,会出现小的内存片段,因为过于小,导致难以分配作业,即使可以通过合并回收内存,仍然是个很耗时的操作<br />
 </p>
 </div>
 </li>
-<li><a id="org08a409e"></a>缺点<br />
-<div class="outline-text-5" id="text-5-2-1-9">
+<li><a id="orgf231365"></a>分页 <code>paging</code><br />
+<div class="outline-text-5" id="text-orgf231365">
 <p>
-需要维护一个页表每次引用内存都需要先访问页表,比较耗时.
+对可变分区的改进,把程序分解开,是去适合洞.<br />
 </p>
 </div>
 </li>
-<li><a id="orgc47616b"></a>虚拟内存 <code>virtual memory</code><br />
-<div class="outline-text-5" id="text-5-2-1-10">
+<li><a id="orga0df60a"></a>缺点<br />
+<div class="outline-text-5" id="text-orga0df60a">
 <p>
-对分页的改进,不是一次性把所有页加载进内存,而是有选择的加载页
+需要维护一个页表每次引用内存都需要先访问页表,比较耗时.<br />
 </p>
 </div>
 </li>
-<li><a id="orgcf23c85"></a>缺点<br />
-<div class="outline-text-5" id="text-5-2-1-11">
+<li><a id="org73b8eb6"></a>虚拟内存 <code>virtual memory</code><br />
+<div class="outline-text-5" id="text-org73b8eb6">
 <p>
-引发缺页时必须从磁盘中加载缺页,耗时较长
+对分页的改进,不是一次性把所有页加载进内存,而是有选择的加载页<br />
 </p>
 </div>
 </li>
-</ol>
-</div>
-<div id="outline-container-orga4ae5e7" class="outline-4">
-<h4 id="orga4ae5e7"><span class="section-number-4">5.2.2.</span> 文件管理</h4>
-<div class="outline-text-4" id="text-5-2-2">
+<li><a id="orga8cf271"></a>缺点<br />
+<div class="outline-text-5" id="text-orga8cf271">
 <p>
-操作系统负责维护磁盘上的文件,连接起 HOL6 或 Asmb5 层程序员看到的文件的逻辑组织和文件在磁盘上的无力组织
-存储分配技术
+引发缺页时必须从磁盘中加载缺页,耗时较长<br />
+</p>
+</div>
+</li>
+</ul>
+</div>
+<div id="outline-container-org05cd3c9" class="outline-4">
+<h4 id="org05cd3c9">文件管理</h4>
+<div class="outline-text-4" id="text-org05cd3c9">
+<p>
+操作系统负责维护磁盘上的文件,连接起 HOL6 或 Asmb5 层程序员看到的文件的逻辑组织和文件在磁盘上的无力组织<br />
+存储分配技术<br />
 </p>
 <ul class="org-ul">
-<li>连续
-操作系统使文件的无力组织与逻辑组织相匹配,把文件连续地放在一个磁道相邻的块中</li>
-<li>链接
-把文件储存在物理上分散在磁盘上的块中,每个块的最后几个字节保留给下一块的地址</li>
-<li>索引
-把一个文件所有的块都放进一个列表中</li>
+<li>连续<br />
+操作系统使文件的无力组织与逻辑组织相匹配,把文件连续地放在一个磁道相邻的块中<br /></li>
+<li>链接<br />
+把文件储存在物理上分散在磁盘上的块中,每个块的最后几个字节保留给下一块的地址<br /></li>
+<li>索引<br />
+把一个文件所有的块都放进一个列表中<br /></li>
 </ul>
 </div>
 </div>
 </div>
 </div>
-<div id="outline-container-orge41a422" class="outline-2">
-<h2 id="orge41a422"><span class="section-number-2">6.</span> LG1 层(逻辑门层)</h2>
-<div class="outline-text-2" id="text-6">
+<div id="outline-container-org06c1d71" class="outline-2">
+<h2 id="org06c1d71">LG1 层(逻辑门层)</h2>
+<div class="outline-text-2" id="text-org06c1d71">
 <p>
-LG1 层是一切的基础,因为考虑到成本的因素,所以会加入 Mc2 层来减少开发成本,但是这样速度就会变慢.
-LG1 层的电路有两种基本的结构,组合电路和时序电路.
-组合电路即只由输入决定输出的电路,时序电路即输入确定,但是输出却可能随时间变化的电路
+LG1 层是一切的基础,因为考虑到成本的因素,所以会加入 Mc2 层来减少开发成本,但是这样速度就会变慢.<br />
+LG1 层的电路有两种基本的结构,组合电路和时序电路.<br />
+组合电路即只由输入决定输出的电路,时序电路即输入确定,但是输出却可能随时间变化的电路<br />
 </p>
 </div>
-<div id="outline-container-org325b965" class="outline-3">
-<h3 id="org325b965"><span class="section-number-3">6.1.</span> 组合电路</h3>
-<div class="outline-text-3" id="text-6-1">
+<div id="outline-container-org4788b4c" class="outline-3">
+<h3 id="org4788b4c">组合电路</h3>
+<div class="outline-text-3" id="text-org4788b4c">
 <p>
-描述组合电路的行为有三种方式:
+描述组合电路的行为有三种方式:<br />
 </p>
 <dl class="org-dl">
-<dt>真值表</dt><dd>列出输入值每种可能组合的输出</dd>
-<dt>布尔代数表达式</dt><dd>说明组合电路是怎么做的
-布尔代数表达式,具体可以看离散数学</dd>
-<dt>逻辑图</dt><dd>即把电路图话出来,最接近电路的一种</dd>
+<dt>真值表</dt><dd>列出输入值每种可能组合的输出<br /></dd>
+<dt>布尔代数表达式</dt><dd>说明组合电路是怎么做的<br />
+布尔代数表达式,具体可以看离散数学<br /></dd>
+<dt>逻辑图</dt><dd>即把电路图话出来,最接近电路的一种<br /></dd>
 </dl>
 
 <p>
-解布尔表达式卡诺图做电路优化的细节,略过
-计算机设计当中普遍用到的一些电路单元,略过
+解布尔表达式卡诺图做电路优化的细节,略过<br />
+计算机设计当中普遍用到的一些电路单元,略过<br />
 </p>
 </div>
 </div>
-<div id="outline-container-orgf9eb5c9" class="outline-3">
-<h3 id="orgf9eb5c9"><span class="section-number-3">6.2.</span> 时序电路</h3>
-<div class="outline-text-3" id="text-6-2">
+<div id="outline-container-org9a34fd1" class="outline-3">
+<h3 id="org9a34fd1">时序电路</h3>
+<div class="outline-text-3" id="text-org9a34fd1">
 <p>
-相比组合电路来说是有状态的电路
-时序电路也是由和组合电路一样的逻辑门组成,但是时序电路相对于组合电路来说是有反馈电路的,因为反馈电路,时序电路才有了状态
-时序电路的行为通过时序图来给出图形化表示
-计算机会维护一个时钟,所有设备必须根据时钟同时改变状态.
+相比组合电路来说是有状态的电路<br />
+时序电路也是由和组合电路一样的逻辑门组成,但是时序电路相对于组合电路来说是有反馈电路的,因为反馈电路,时序电路才有了状态<br />
+时序电路的行为通过时序图来给出图形化表示<br />
+计算机会维护一个时钟,所有设备必须根据时钟同时改变状态.<br />
 </p>
 </div>
 </div>
 </div>
-<div id="outline-container-org86048b1" class="outline-2">
-<h2 id="org86048b1"><span class="section-number-2">7.</span> Mc2 层(微代码层)</h2>
-<div class="outline-text-2" id="text-7">
+<div id="outline-container-org589ce17" class="outline-2">
+<h2 id="org589ce17">Mc2 层(微代码层)</h2>
+<div class="outline-text-2" id="text-org589ce17">
 </div>
-<div id="outline-container-org855e63f" class="outline-3">
-<h3 id="org855e63f"><span class="section-number-3">7.1.</span> 计算机组成</h3>
-<div class="outline-text-3" id="text-7-1">
+<div id="outline-container-org075768e" class="outline-3">
+<h3 id="org075768e">计算机组成</h3>
+<div class="outline-text-3" id="text-org075768e">
 <p>
-介绍 LG1 层是如何与 ISA3 层联系的
-Mc2 层的作用即是控制 LG1 层的数据流动,然后给 ISA3 层提供统一的接口
+介绍 LG1 层是如何与 ISA3 层联系的<br />
+Mc2 层的作用即是控制 LG1 层的数据流动,然后给 ISA3 层提供统一的接口<br />
 </p>
 </div>
 </div>
 </div>
 </div>
-<script src="https://giscus.app/client.js"
-        data-repo="HarumiKiyama/HarumiKiyama.github.io"
-        data-repo-id="MDEwOlJlcG9zaXRvcnkxMTcxMjczMjQ="
-        data-category="[ENTER CATEGORY NAME HERE]"
-        data-category-id="[ENTER CATEGORY ID HERE]"
-        data-mapping="pathname"
-        data-strict="0"
-        data-reactions-enabled="1"
-        data-emit-metadata="0"
-        data-input-position="bottom"
-        data-theme="light_high_contrast"
-        data-lang="en"
-        crossorigin="anonymous"
-        async>
-   </script><div id="postamble" class="status">
-<hr class="Solid">
-                                   <div class="info">
-                                     <span class="author">Author: Harumi Kiyama (<a href="mailto:lucius0720@hotmail.com">lucius0720@hotmail.com</a>)</span>
-                                     <span class="date">Create Date: 2024-08-14</span>
-                                     <span class="date">Last modified: 2024-08-19 Mon 08:21</span>
-                                     <span>Creator: Emacs 31.0.50 (Org mode 9.7.9)</span>
-                                   </div>
+<div id="postamble" class="status">
+<hr class="Solid"><div class="info">Author: Harumi Kiyama
+<span class="brand"><img src="/static/emacs.png" alt="Emacs"/>
+<img src="/static/orgmode.png" width="51" alt="Org"/></span></div>
 </div>
 </body>
 </html>
