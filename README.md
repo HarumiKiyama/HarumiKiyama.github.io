@@ -2,7 +2,7 @@
 
 在 `source` 分支编辑 `blog.org` 和 `about_me.org`。这个仓库公开，草稿也能在 GitHub 阅读。`source` 与 `master` 的提交历史独立，无需合并。
 
-Actions 将同一份构建产物提交到 `master` 并部署到 Pages。网站样式、脚本和公共图标在 `master` 的 `css/`、`scripts/` 和 `static/` 中维护。修改这些资源后，下一次推送 `source` 时生效。其余目录和文件由构建生成，请勿直接编辑。产物相同时跳过提交。
+推送到 `source` 时，`deploy.yml` 通过 `workflow_dispatch` 触发 `master` 上的 `pages.yml`。后者在构建开始时读取最新的 `source`，将同一份构建产物提交到 `master` 并部署到 Pages。网站样式、脚本和公共图标在 `master` 的 `css/`、`scripts/` 和 `static/` 中维护。修改这些资源后，下一次推送 `source` 时生效。`.github/` 在同步时保留。其余目录和文件由构建生成，请勿直接编辑。产物相同时跳过提交。
 
 ## 写作与发布
 
@@ -40,7 +40,8 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory public
 ## 首次启用 GitHub Pages
 
 1. 在 Settings → Pages → Build and deployment 选择 GitHub Actions。
-2. 在 Settings → Environments → github-pages 检查部署分支限制，允许 `source`。确保分支规则允许 Actions 更新 `master` 并向 `source` 写回 `blog.org`。
-3. 执行 `git push -u origin source`。在 Actions 中检查 build、deploy 和 archive。若先推送再配置，可在设置完成后重新运行工作流。
+2. 在 Settings → Environments → github-pages 仅允许 `master` 部署。确保分支规则允许 Actions 更新 `master` 并向 `source` 写回 `blog.org`。
+3. 先将 `.github/workflows/pages.yml` 推送到默认分支 `master`，再将 `.github/workflows/deploy.yml` 推送到 `source`。
+4. 在 Actions 中查看 `Publish blog` 的 build、deploy 和 archive。若需手动重发，在该工作流选择 Run workflow，分支选 `master`。
 
-只有 `public/` 会上传为 Pages artifact。部署使用仓库自带的 GITHUB_TOKEN，无需跨仓库密钥。
+`Request blog publication` 成功仅表示触发请求已被接受。只有 `public/` 会上传为 Pages artifact。触发和部署均使用仓库自带的 GITHUB_TOKEN。
