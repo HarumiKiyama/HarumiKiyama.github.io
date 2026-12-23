@@ -1,5 +1,6 @@
 #+TITLE: About Me
 #+AUTHOR: Harumi Kiyama
+#+ATTR_HTML: :class about-me
 - 有 10 年工作经验的码农，一个男孩的父亲
 - 主要技能点为, =python= , =rust= , =elisp=
 - 目前在某币圈量化公司做数据开发
