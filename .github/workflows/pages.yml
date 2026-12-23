@@ -6,7 +6,7 @@ on:
 permissions: {}
 
 env:
-  EMACS_VERSION: '29.4'
+  EMACS_VERSION: '31.1'
   HTMLIZE_REV: fa644880699adea3770504f913e6dddbec90c076
 
 concurrency:
