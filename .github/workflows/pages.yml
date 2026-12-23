@@ -5,6 +5,10 @@ on:
 
 permissions: {}
 
+env:
+  EMACS_VERSION: '29.4'
+  HTMLIZE_REV: fa644880699adea3770504f913e6dddbec90c076
+
 concurrency:
   group: blog-pages
   cancel-in-progress: false
@@ -29,17 +33,47 @@ jobs:
         run: |
           echo "source=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           echo "master=$(git rev-parse origin/master)" >> "$GITHUB_OUTPUT"
-      - name: Install Emacs and HTML highlighting
+      - &emacs-cache
+        name: Restore Emacs and htmlize
+        id: emacs-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/blog-emacs
+          key: blog-emacs-v1-ubuntu-24.04-${{ runner.arch }}-${{ env.EMACS_VERSION }}-${{ env.HTMLIZE_REV }}
+      - &setup-emacs
+        if: steps.emacs-cache.outputs.cache-hit != 'true'
+        uses: purcell/setup-emacs@34c6ded44899fd1bf74d2889558befd1750e61a7
+        with:
+          version: ${{ env.EMACS_VERSION }}
+      - &activate-emacs
+        name: Prepare Emacs runtime
+        env:
+          CACHE_HIT: ${{ steps.emacs-cache.outputs.cache-hit }}
+        shell: bash
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends emacs-nox elpa-htmlize
+          cache="$HOME/.cache/blog-emacs"
+          if [[ "$CACHE_HIT" == true ]]; then
+            # Nix binaries refer to their dependencies by absolute store path.
+            sudo mkdir -p /nix/store
+            sudo cp -a "$cache/store/." /nix/store/
+          else
+            mkdir -p "$cache/store"
+            emacs_bin=$(realpath "$(command -v emacs)")
+            echo "$(dirname "$emacs_bin")" > "$cache/bin-path"
+            nix-store --query --requisites "${emacs_bin%/bin/emacs*}" |
+              xargs cp -a -t "$cache/store"
+            curl -fsSL --retry 3 "https://raw.githubusercontent.com/hniksic/emacs-htmlize/$HTMLIZE_REV/htmlize.el" -o "$cache/htmlize.el"
+          fi
+          bin=$(cat "$cache/bin-path")
+          "$bin/emacs" --batch -l "$cache/htmlize.el" --eval '(message "Emacs %s" emacs-version)'
+          echo "$bin" >> "$GITHUB_PATH"
       - id: today
         run: echo "date=$(TZ=Asia/Shanghai date +%F)" >> "$GITHUB_OUTPUT"
       - name: Build published posts
         env:
           BLOG_DATE: ${{ steps.today.outputs.date }}
         run: |
-          emacs --batch -l publish.el -f harumi/blog-export
+          emacs --batch -l "$HOME/.cache/blog-emacs/htmlize.el" -l publish.el -f harumi/blog-export
           git diff --exit-code -- blog.org
       - uses: actions/upload-pages-artifact@v4
         with:
@@ -91,12 +125,13 @@ jobs:
       - uses: actions/checkout@v6
         with:
           ref: ${{ needs.build.outputs.source }}
+      - *emacs-cache
+      - *setup-emacs
+      - *activate-emacs
       - name: Archive deployed posts
         env:
           BLOG_DATE: ${{ needs.build.outputs.date }}
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends emacs-nox
           emacs --batch -l publish.el -f harumi/blog-archive
           if git diff --quiet -- blog.org; then exit 0; fi
           git config user.name 'github-actions[bot]'
