@@ -208,15 +208,15 @@
 <h2>Table of Contents</h2>
 <div id="text-table-of-contents" role="doc-toc">
 <ul>
-<li><a href="#org6964771">前言</a></li>
-<li><a href="#orgf2b0605">select 是什么</a></li>
-<li><a href="#orgdf8b353">为什么需要 select</a></li>
+<li><a href="#org9552b47">前言</a></li>
+<li><a href="#org7dbcd3e">select 是什么</a></li>
+<li><a href="#orged1029d">为什么需要 select</a></li>
 </ul>
 </div>
 </div>
-<div id="outline-container-org6964771" class="outline-2">
-<h2 id="org6964771">前言</h2>
-<div class="outline-text-2" id="text-org6964771">
+<div id="outline-container-org9552b47" class="outline-2">
+<h2 id="org9552b47">前言</h2>
+<div class="outline-text-2" id="text-org9552b47">
 <p>
 select, poll 还有 epoll 是什么, 这个问题一直能够时不时的看到, 网上找了很多资料要么是语焉不详, 要么就是在解释这些 api 是如何处理 IO 多路复用的(<code>IO multiplexing</code>), 然后再对 IO 多路复用做一些以其昏昏使人昭昭的解释. 从某种角度来说这个问题也和某个函数式编程当中的经常有初学者问的问题, 即什么是 <i>monad</i> 一样, 网上有很多种解释, 但是如果没有去使用过是完全不会明白 <i>monad</i> 是什么的. 这也是工科和理科最大的一个区别吧, 站在工科的视角来看, 对于概念的定义并没有那么重要, 关键是如果讲这些概念应用到实际问题上去. 而理科的话则是需要死扣定义, 因为只有定义清晰了, 才可以创造出一个共同的语境(<code>context</code>), 这之后对于这个概念的讨论才有意义, 这方面最严谨的莫过于近现代数学公理化之后留下的遗产了.<br />
 </p>
@@ -227,9 +227,9 @@ select, poll 还有 epoll 是什么, 这个问题可以分成两部分, 第一�
 </p>
 </div>
 </div>
-<div id="outline-container-orgf2b0605" class="outline-2">
-<h2 id="orgf2b0605">select 是什么</h2>
-<div class="outline-text-2" id="text-orgf2b0605">
+<div id="outline-container-org7dbcd3e" class="outline-2">
+<h2 id="org7dbcd3e">select 是什么</h2>
+<div class="outline-text-2" id="text-org7dbcd3e">
 <p>
 这个问题或许是最好回答的了, 如前所述, 代码的定义以及实现都是明明白白写在文档以及代码中的. 这里只做摘录以及必要的解释<br />
 select 的规范是写在 <i>POSIX Programmer's Manual</i> 中的, 如果读者使用的是内核为 <i>linux</i> 的操作系统的话, 可以在 <i>shell</i> 中输入 <code>man select</code> 或者 <code>man 3 select</code> 就会进入 select 的 <i>POSIX Programmer's Manual</i> 页面 (<b>注意输入</b> <code>man 2 select</code> <b>会进入到</b> <i>Linux Programmer's Manual</i> <b>中</b>). 我们注意到在该页面中, <i>DESCRIPTION</i> 中写到 <i>refer to pselect()</i>, 于是我们再在 <i>shell</i> 中运行 <code>man pselect</code> 转跳到 <i>pselect</i> 的页面中.<br />
@@ -350,9 +350,9 @@ to by the readfds, writefds, and errorfds arguments shall have all bits set to 0
 </blockquote>
 </div>
 </div>
-<div id="outline-container-orgdf8b353" class="outline-2">
-<h2 id="orgdf8b353">为什么需要 select</h2>
-<div class="outline-text-2" id="text-orgdf8b353">
+<div id="outline-container-orged1029d" class="outline-2">
+<h2 id="orged1029d">为什么需要 select</h2>
+<div class="outline-text-2" id="text-orged1029d">
 <p>
 select 在 1983 年被首次引入 BSD 中, 用于实现 IO 多路复用(<code>IO multiplexing</code>). 多路复用早期是一个通信行业的词汇, 指的是将多种信号合并通过同一媒介传播, 在计算机科学中多路复用指的是<br />
 </p>
