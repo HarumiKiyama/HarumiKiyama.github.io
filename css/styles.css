@@ -412,18 +412,23 @@ blockquote::before {
   content: open-quote;
 }
 
-.verse {
-    background-color: transparent;
-    border: 0px solid;
-    border-color: #ccc;
-    border-left-width: 0.4em;
-    border-radius: 1.25em 0.5em 0.5em 1.25em;
+p.verse,
+ul.about-me {
+    width: fit-content;
+    max-width: 100%;
+    margin-inline: auto;
+    text-align: left;
+}
+
+ul.about-me {
+    padding-inline: 1.25em;
+}
+
+p.verse {
     color: gray;
     font-style: italic;
-    margin: 0 10px;
-    padding: 0.8em;
-    width: 80%;
-    margin: auto;
+    margin-block: 0;
+    padding: 0.8em 0;
 }
 
 kbd {
