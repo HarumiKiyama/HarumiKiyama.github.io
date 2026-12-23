@@ -8,7 +8,7 @@
 <title>What is select</title>
 <meta name="author" content="Harumi Kiyama" />
 <meta name="generator" content="Org Mode" />
-<style>
+<style type="text/css">
   #content { max-width: 60em; margin: auto; }
   .title  { text-align: center;
              margin-bottom: .2em; }
@@ -56,6 +56,7 @@
   pre.src-asymptote:before { content: 'Asymptote'; }
   pre.src-awk:before { content: 'Awk'; }
   pre.src-authinfo::before { content: 'Authinfo'; }
+  pre.src-c:before { content: 'C'; }
   pre.src-C:before { content: 'C'; }
   /* pre.src-C++ doesn't work in CSS */
   pre.src-clojure:before { content: 'Clojure'; }
@@ -70,7 +71,7 @@
   pre.src-haskell:before { content: 'Haskell'; }
   pre.src-hledger:before { content: 'hledger'; }
   pre.src-java:before { content: 'Java'; }
-  pre.src-js:before { content: 'Javascript'; }
+  pre.src-js:before { content: 'JavaScript'; }
   pre.src-latex:before { content: 'LaTeX'; }
   pre.src-ledger:before { content: 'Ledger'; }
   pre.src-lisp:before { content: 'Lisp'; }
@@ -208,15 +209,15 @@
 <h2>Table of Contents</h2>
 <div id="text-table-of-contents" role="doc-toc">
 <ul>
-<li><a href="#org4d96653">前言</a></li>
-<li><a href="#org823dfe9">select 是什么</a></li>
-<li><a href="#orgb0711aa">为什么需要 select</a></li>
+<li><a href="#orgd6b7267">前言</a></li>
+<li><a href="#org60c6803">select 是什么</a></li>
+<li><a href="#orge2feb67">为什么需要 select</a></li>
 </ul>
 </div>
 </div>
-<div id="outline-container-org4d96653" class="outline-2">
-<h2 id="org4d96653">前言</h2>
-<div class="outline-text-2" id="text-org4d96653">
+<div id="outline-container-orgd6b7267" class="outline-2">
+<h2 id="orgd6b7267">前言</h2>
+<div class="outline-text-2" id="text-orgd6b7267">
 <p>
 select, poll 还有 epoll 是什么, 这个问题一直能够时不时的看到, 网上找了很多资料要么是语焉不详, 要么就是在解释这些 api 是如何处理 IO 多路复用的(<code>IO multiplexing</code>), 然后再对 IO 多路复用做一些以其昏昏使人昭昭的解释. 从某种角度来说这个问题也和某个函数式编程当中的经常有初学者问的问题, 即什么是 <i>monad</i> 一样, 网上有很多种解释, 但是如果没有去使用过是完全不会明白 <i>monad</i> 是什么的. 这也是工科和理科最大的一个区别吧, 站在工科的视角来看, 对于概念的定义并没有那么重要, 关键是如果讲这些概念应用到实际问题上去. 而理科的话则是需要死扣定义, 因为只有定义清晰了, 才可以创造出一个共同的语境(<code>context</code>), 这之后对于这个概念的讨论才有意义, 这方面最严谨的莫过于近现代数学公理化之后留下的遗产了.<br />
 </p>
@@ -227,9 +228,9 @@ select, poll 还有 epoll 是什么, 这个问题可以分成两部分, 第一�
 </p>
 </div>
 </div>
-<div id="outline-container-org823dfe9" class="outline-2">
-<h2 id="org823dfe9">select 是什么</h2>
-<div class="outline-text-2" id="text-org823dfe9">
+<div id="outline-container-org60c6803" class="outline-2">
+<h2 id="org60c6803">select 是什么</h2>
+<div class="outline-text-2" id="text-org60c6803">
 <p>
 这个问题或许是最好回答的了, 如前所述, 代码的定义以及实现都是明明白白写在文档以及代码中的. 这里只做摘录以及必要的解释<br />
 select 的规范是写在 <i>POSIX Programmer's Manual</i> 中的, 如果读者使用的是内核为 <i>linux</i> 的操作系统的话, 可以在 <i>shell</i> 中输入 <code>man select</code> 或者 <code>man 3 select</code> 就会进入 select 的 <i>POSIX Programmer's Manual</i> 页面 (<b>注意输入</b> <code>man 2 select</code> <b>会进入到</b> <i>Linux Programmer's Manual</i> <b>中</b>). 我们注意到在该页面中, <i>DESCRIPTION</i> 中写到 <i>refer to pselect()</i>, 于是我们再在 <i>shell</i> 中运行 <code>man pselect</code> 转跳到 <i>pselect</i> 的页面中.<br />
@@ -239,10 +240,10 @@ select 的规范是写在 <i>POSIX Programmer's Manual</i> 中的, 如果读者�
 在 <i>pselect</i> 的页面中, 我们可以看到 <i>select</i> 和 <i>pselect</i> 的函数签名, <i>pselect</i> 的签名如下<br />
 </p>
 <div class="org-src-container">
-<pre class="src src-c"><span class="org-type">int</span> <span class="org-function-name">pselect</span>(<span class="org-type">int</span> <span class="org-variable-name">nfds</span>, <span class="org-type">fd_set</span> *<span class="org-keyword">restrict</span> <span class="org-variable-name">readfds</span>, <span class="org-type">fd_set</span> *<span class="org-keyword">restrict</span> <span class="org-variable-name">writefds</span>,
+<pre class="src src-c"><code><span class="org-type">int</span> <span class="org-function-name">pselect</span>(<span class="org-type">int</span> <span class="org-variable-name">nfds</span>, <span class="org-type">fd_set</span> *<span class="org-keyword">restrict</span> <span class="org-variable-name">readfds</span>, <span class="org-type">fd_set</span> *<span class="org-keyword">restrict</span> <span class="org-variable-name">writefds</span>,
             <span class="org-type">fd_set</span> *<span class="org-keyword">restrict</span> <span class="org-variable-name">errorfds</span>, <span class="org-keyword">const</span> <span class="org-keyword">struct</span> <span class="org-type">timespec</span> *<span class="org-keyword">restrict</span> <span class="org-variable-name">timeout</span>,
             <span class="org-keyword">const</span> <span class="org-type">sigset_t</span> *<span class="org-keyword">restrict</span> <span class="org-variable-name">sigmask</span>);
-</pre>
+</code></pre>
 </div>
 <p>
 其中, <code>sigmask</code> 的作用为<br />
@@ -258,9 +259,9 @@ returning.<br />
 <i>select</i> 的函数签名如下<br />
 </p>
 <div class="org-src-container">
-<pre class="src src-c"><span class="org-type">int</span> <span class="org-function-name">select</span> (<span class="org-type">int</span> <span class="org-variable-name">NFDS</span>, <span class="org-type">fd_set</span> *<span class="org-variable-name">READ</span>-FDS, <span class="org-type">fd_set</span> *<span class="org-variable-name">WRITE</span>-FDS,
+<pre class="src src-c"><code><span class="org-type">int</span> <span class="org-function-name">select</span> (<span class="org-type">int</span> <span class="org-variable-name">NFDS</span>, <span class="org-type">fd_set</span> *<span class="org-variable-name">READ</span>-FDS, <span class="org-type">fd_set</span> *<span class="org-variable-name">WRITE</span>-FDS,
           <span class="org-type">fd_set</span> *<span class="org-variable-name">EXCEPT</span>-FDS, <span class="org-keyword">struct</span> <span class="org-type">timeval</span> *<span class="org-variable-name">TIMEOUT</span>);
-</pre>
+</code></pre>
 </div>
 <p>
 其中, <code>nfds</code> 参数为需要检验的文件描述符的范围, 在每一个 <i>xxFDS</i> 中, 只校验 0 到 nfds - 1 的文件描述符. (<b>注意</b> <code>linux</code> <b>内核中并没有完全实现这个逻辑,详情可见</b> <code>man 2 select</code> <b>摘录如下</b>)<br />
@@ -278,11 +279,11 @@ of the sets should result in the error EBADF.<br />
 fd<sub>set</sub> 为一个 <i>bit array</i>, 在 <i>POSIX Programmer's Manual</i> 中没有明确定义, 但是在 <i>linux</i> 的内核代码中有实现, 如下所示<br />
 </p>
 <div class="org-src-container">
-<pre class="src src-c"><span class="org-preprocessor">#define</span> <span class="org-variable-name">__FD_SETSIZE</span> 1024
+<pre class="src src-c"><code><span class="org-preprocessor">#define</span> <span class="org-variable-name">__FD_SETSIZE</span> 1024
 <span class="org-keyword">typedef</span> <span class="org-keyword">struct</span> {
   <span class="org-type">unsigned</span> <span class="org-type">long</span> <span class="org-variable-name">fds_bits</span>[__FD_SETSIZE / (8 * <span class="org-keyword">sizeof</span>(<span class="org-type">long</span>))];
 } <span class="org-type">__kernel_fd_set</span>;
-</pre>
+</code></pre>
 </div>
 
 <p>
@@ -350,9 +351,9 @@ to by the readfds, writefds, and errorfds arguments shall have all bits set to 0
 </blockquote>
 </div>
 </div>
-<div id="outline-container-orgb0711aa" class="outline-2">
-<h2 id="orgb0711aa">为什么需要 select</h2>
-<div class="outline-text-2" id="text-orgb0711aa">
+<div id="outline-container-orge2feb67" class="outline-2">
+<h2 id="orge2feb67">为什么需要 select</h2>
+<div class="outline-text-2" id="text-orge2feb67">
 <p>
 select 在 1983 年被首次引入 BSD 中, 用于实现 IO 多路复用(<code>IO multiplexing</code>). 多路复用早期是一个通信行业的词汇, 指的是将多种信号合并通过同一媒介传播, 在计算机科学中多路复用指的是<br />
 </p>

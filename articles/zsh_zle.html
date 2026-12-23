@@ -8,7 +8,7 @@
 <title>zsh command line editting</title>
 <meta name="author" content="Harumi Kiyama" />
 <meta name="generator" content="Org Mode" />
-<style>
+<style type="text/css">
   #content { max-width: 60em; margin: auto; }
   .title  { text-align: center;
              margin-bottom: .2em; }
@@ -56,6 +56,7 @@
   pre.src-asymptote:before { content: 'Asymptote'; }
   pre.src-awk:before { content: 'Awk'; }
   pre.src-authinfo::before { content: 'Authinfo'; }
+  pre.src-c:before { content: 'C'; }
   pre.src-C:before { content: 'C'; }
   /* pre.src-C++ doesn't work in CSS */
   pre.src-clojure:before { content: 'Clojure'; }
@@ -70,7 +71,7 @@
   pre.src-haskell:before { content: 'Haskell'; }
   pre.src-hledger:before { content: 'hledger'; }
   pre.src-java:before { content: 'Java'; }
-  pre.src-js:before { content: 'Javascript'; }
+  pre.src-js:before { content: 'JavaScript'; }
   pre.src-latex:before { content: 'LaTeX'; }
   pre.src-ledger:before { content: 'Ledger'; }
   pre.src-lisp:before { content: 'Lisp'; }
@@ -208,16 +209,16 @@
 <h2>Table of Contents</h2>
 <div id="text-table-of-contents" role="doc-toc">
 <ul>
-<li><a href="#org14f484f">前言</a></li>
-<li><a href="#org3a7f35a">zsh 的 keymap</a></li>
-<li><a href="#org168d39b">zsh 自定义 keymap</a></li>
-<li><a href="#org1d38473">后记</a></li>
+<li><a href="#org74292a2">前言</a></li>
+<li><a href="#org49c348c">zsh 的 keymap</a></li>
+<li><a href="#orgee9ca49">zsh 自定义 keymap</a></li>
+<li><a href="#orgb73b148">后记</a></li>
 </ul>
 </div>
 </div>
-<div id="outline-container-org14f484f" class="outline-2">
-<h2 id="org14f484f">前言</h2>
-<div class="outline-text-2" id="text-org14f484f">
+<div id="outline-container-org74292a2" class="outline-2">
+<h2 id="org74292a2">前言</h2>
+<div class="outline-text-2" id="text-org74292a2">
 <p>
 <i>zsh</i> 在提供了很多的内置命令以及自己一套的配置系统之外还提供了非常方便的命令行编<br />
 辑功能. 所谓的命令行编辑, 就是可以在命令行中以 <i>Emacs</i> 或者 <i>VIM</i> 的 <i>keymap</i><br />
@@ -225,9 +226,9 @@
 </p>
 </div>
 </div>
-<div id="outline-container-org3a7f35a" class="outline-2">
-<h2 id="org3a7f35a">zsh 的 keymap</h2>
-<div class="outline-text-2" id="text-org3a7f35a">
+<div id="outline-container-org49c348c" class="outline-2">
+<h2 id="org49c348c">zsh 的 keymap</h2>
+<div class="outline-text-2" id="text-org49c348c">
 <p>
 在 <i>zsh</i> 中所谓的 <i>keymap</i> 是按键序列和 <i>zsh</i> 命令行编辑命令的一个映射.<br />
 </p>
@@ -261,9 +262,9 @@ read a command name<br /></li>
 </p>
 </div>
 </div>
-<div id="outline-container-org168d39b" class="outline-2">
-<h2 id="org168d39b">zsh 自定义 keymap</h2>
-<div class="outline-text-2" id="text-org168d39b">
+<div id="outline-container-orgee9ca49" class="outline-2">
+<h2 id="orgee9ca49">zsh 自定义 keymap</h2>
+<div class="outline-text-2" id="text-orgee9ca49">
 <p>
 <i>zsh</i> 提供了工具 <i>bindkey</i> 可以让用户对 <i>keymap</i> 进行操作, 比如在特定的 <i>keymap</i><br />
 中添加新的按键顺序与编辑命令的映射. 如果想要在 <i>emacs keymap</i> 中加入 <i>C-g</i> 对应<br />
@@ -275,9 +276,9 @@ forward-char</code>.<br />
 </p>
 </div>
 </div>
-<div id="outline-container-org1d38473" class="outline-2">
-<h2 id="org1d38473">后记</h2>
-<div class="outline-text-2" id="text-org1d38473">
+<div id="outline-container-orgb73b148" class="outline-2">
+<h2 id="orgb73b148">后记</h2>
+<div class="outline-text-2" id="text-orgb73b148">
 <p>
 这里只是对于 <i>zsh command line editing</i> 做了一个比较简略的介绍, 如果对这一部分比<br />
 较有兴趣可以通过 <code>man zshzle</code> 来阅读很多的资料.<br />

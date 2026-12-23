@@ -8,7 +8,7 @@
 <title>hash table implementation</title>
 <meta name="author" content="Harumi Kiyama" />
 <meta name="generator" content="Org Mode" />
-<style>
+<style type="text/css">
   #content { max-width: 60em; margin: auto; }
   .title  { text-align: center;
              margin-bottom: .2em; }
@@ -56,6 +56,7 @@
   pre.src-asymptote:before { content: 'Asymptote'; }
   pre.src-awk:before { content: 'Awk'; }
   pre.src-authinfo::before { content: 'Authinfo'; }
+  pre.src-c:before { content: 'C'; }
   pre.src-C:before { content: 'C'; }
   /* pre.src-C++ doesn't work in CSS */
   pre.src-clojure:before { content: 'Clojure'; }
@@ -70,7 +71,7 @@
   pre.src-haskell:before { content: 'Haskell'; }
   pre.src-hledger:before { content: 'hledger'; }
   pre.src-java:before { content: 'Java'; }
-  pre.src-js:before { content: 'Javascript'; }
+  pre.src-js:before { content: 'JavaScript'; }
   pre.src-latex:before { content: 'LaTeX'; }
   pre.src-ledger:before { content: 'Ledger'; }
   pre.src-lisp:before { content: 'Lisp'; }
@@ -240,15 +241,15 @@
 <h2>Table of Contents</h2>
 <div id="text-table-of-contents" role="doc-toc">
 <ul>
-<li><a href="#org309c254">前言</a></li>
-<li><a href="#orgfaaac6a">拉链法</a></li>
-<li><a href="#orge484410">开放地址法</a></li>
+<li><a href="#org31ab0ef">前言</a></li>
+<li><a href="#org81a941a">拉链法</a></li>
+<li><a href="#orgc827aba">开放地址法</a></li>
 </ul>
 </div>
 </div>
-<div id="outline-container-org309c254" class="outline-2">
-<h2 id="org309c254">前言</h2>
-<div class="outline-text-2" id="text-org309c254">
+<div id="outline-container-org31ab0ef" class="outline-2">
+<h2 id="org31ab0ef">前言</h2>
+<div class="outline-text-2" id="text-org31ab0ef">
 <p>
 哈希表(<code>hash table</code>)是一种非常常用的数据结构, 它是以 <i>key-value</i> 的形式存储数据<br />
 的, 所谓的 <i>key-value</i> 指的是, 任一 <i>key</i> 都对应到内存中的某个位置. 可以认为哈希<br />
@@ -261,9 +262,9 @@
 希函数便是把 <i>key</i> 转换成字符串, 然后返回这个字符串的长度.如下<br />
 </p>
 <div class="org-src-container">
-<pre class="src src-python"><span class="org-keyword">def</span> <span class="org-function-name">hash</span>(key):
+<pre class="src src-python"><code><span class="org-keyword">def</span> <span class="org-function-name">hash</span>(key):
     <span class="org-keyword">return</span> <span class="org-builtin">len</span>(<span class="org-builtin">str</span>(key))
-</pre>
+</code></pre>
 </div>
 <p>
 早期的 <i>php</i> 在对核心函数生成哈希表时, 使用就是使用函数名长度作为哈希值的, 这个<br />
@@ -280,14 +281,14 @@
 希值是一定不 会有碰撞的.<br />
 </p>
 <div class="org-src-container">
-<pre class="src src-python"><span class="org-keyword">def</span> <span class="org-function-name">hash</span>(key):
+<pre class="src src-python"><code><span class="org-keyword">def</span> <span class="org-function-name">hash</span>(key):
     <span class="org-variable-name">length</span> <span class="org-operator">=</span> <span class="org-builtin">len</span>(key)
     <span class="org-variable-name">rv</span> <span class="org-operator">=</span> 0
     <span class="org-keyword">for</span> i <span class="org-keyword">in</span> <span class="org-builtin">range</span>(length<span class="org-operator">-</span>1, <span class="org-operator">-</span>1, <span class="org-operator">-</span>1):
         <span class="org-variable-name">rv</span> <span class="org-operator">+=</span> (<span class="org-builtin">ord</span>(key[i])<span class="org-operator">-</span> <span class="org-builtin">ord</span>(<span class="org-string">'a'</span>) <span class="org-operator">+</span> 1) <span class="org-operator">*</span> 27 <span class="org-operator">**</span> (length<span class="org-operator">-</span>1<span class="org-operator">-</span>i)
     <span class="org-keyword">return</span> rv
 <span class="org-keyword">return</span> <span class="org-builtin">hash</span>(<span class="org-string">"abc"</span>)
-</pre>
+</code></pre>
 </div>
 <p>
 这个方法的实质是将一串小写英文字符串视作 27 进制的整数, 并将这个整数化为 10 进制. 以<br />
@@ -295,7 +296,7 @@
 函数来实现我们的不会碰撞的哈希表的话, 将会是这样的.<br />
 </p>
 <div class="org-src-container">
-<pre class="src src-python"><span class="org-keyword">class</span> <span class="org-type">HashTable</span>:
+<pre class="src src-python"><code><span class="org-keyword">class</span> <span class="org-type">HashTable</span>:
     <span class="org-keyword">def</span> <span class="org-function-name">__init__</span>(<span class="org-keyword">self</span>):
         <span class="org-keyword">self</span>.<span class="org-variable-name">_l</span><span class="org-operator">=</span>[]
 
@@ -316,7 +317,7 @@
     <span class="org-keyword">def</span> <span class="org-function-name">__getitem__</span>(<span class="org-keyword">self</span>, key):
         <span class="org-variable-name">hash_v</span> <span class="org-operator">=</span> <span class="org-keyword">self</span>.<span class="org-builtin">hash</span>(key)
         <span class="org-keyword">return</span> <span class="org-keyword">self</span>._l[hash_v]
-</pre>
+</code></pre>
 </div>
 <p>
 <b>注意, 我们这里限制了 key 为小写英文字符构成的字符串</b><br />
@@ -326,10 +327,10 @@
 事实上 <b>小写英文字符构成的字符串</b> 的这个限制是可以取消的, 把这个算法推广就是:<br />
 </p>
 <div class="org-src-container">
-<pre class="src src-latex">&#23545;&#20110;&#19968;&#20010;&#20803;&#32032;&#20010;&#25968;&#20026; <span class="org-tex-math">$n$</span> &#30340;&#26377;&#38480;&#38598;&#21512; <span class="org-tex-math">$s$</span>, &#33509;&#26377;&#24207;&#24207;&#21015; <span class="org-tex-math">$key$</span>, &#23545;&#20110; <span class="org-tex-math">$\forall x\in</span>
-<span class="org-tex-math">key$</span> &#26377; <span class="org-tex-math">$x\in s$</span>, &#21017;&#21487;&#20197;&#25226; <span class="org-tex-math">$key$</span> &#35270;&#20026;&#19968;&#20010; <span class="org-tex-math">$n+1$</span> &#36827;&#21046;&#30340;&#25972;&#25968;(&#20043;&#25152;&#20197;&#26159; <span class="org-tex-math">$n+1$</span> &#26159;&#22240;&#20026;
+<pre class="src src-latex"><code>&#23545;&#20110;&#19968;&#20010;&#20803;&#32032;&#20010;&#25968;&#20026; <span class="org-tex-math">$n$</span> &#30340;&#26377;&#38480;&#38598;&#21512; <span class="org-tex-math">$s$</span>, &#33509;&#26377;&#24207;&#24207;&#21015; <span class="org-tex-math">$key$</span>, &#23545;&#20110; <span class="org-tex-math">$\forall x\in
+key$</span> &#26377; <span class="org-tex-math">$x\in s$</span>, &#21017;&#21487;&#20197;&#25226; <span class="org-tex-math">$key$</span> &#35270;&#20026;&#19968;&#20010; <span class="org-tex-math">$n+1$</span> &#36827;&#21046;&#30340;&#25972;&#25968;(&#20043;&#25152;&#20197;&#26159; <span class="org-tex-math">$n+1$</span> &#26159;&#22240;&#20026;
 &#20250;&#26377; /leading-zero/ &#30340;&#38382;&#39064;)
-</pre>
+</code></pre>
 </div>
 <p>
 如果在内存无限的情况下, 我们可以根据 <i>key</i> 得到一个整数, 然后我们可以说, 该整数<br />
@@ -353,9 +354,9 @@
 </ol>
 </div>
 </div>
-<div id="outline-container-orgfaaac6a" class="outline-2">
-<h2 id="orgfaaac6a">拉链法</h2>
-<div class="outline-text-2" id="text-orgfaaac6a">
+<div id="outline-container-org81a941a" class="outline-2">
+<h2 id="org81a941a">拉链法</h2>
+<div class="outline-text-2" id="text-org81a941a">
 <p>
 所谓的链地址法就是说, 既然哈希碰撞是一定会发生的, 那么在每个哈希值对应的下标处储<br />
 存的不是该哈希值对应的元素, 而是一个链表, 在链表中的每个储存了, <i>key</i>, <i>value</i><br />
@@ -365,7 +366,7 @@
 码如下<sup><a id="fnr.3" class="footref" href="#fn.3" role="doc-backlink">3</a></sup><br />
 </p>
 <div class="org-src-container">
-<pre class="src src-c"><span class="org-keyword">const</span> <span class="org-type">int</span> <span class="org-variable-name">SIZE</span> = 1000000;
+<pre class="src src-c"><code><span class="org-keyword">const</span> <span class="org-type">int</span> <span class="org-variable-name">SIZE</span> = 1000000;
 <span class="org-keyword">const</span> <span class="org-type">int</span> <span class="org-variable-name">M</span> = 999997;
 <span class="org-keyword">struct</span> <span class="org-type">HashTable</span> {
   <span class="org-keyword">struct</span> <span class="org-type">Node</span> {
@@ -374,28 +375,28 @@
   <span class="org-type">int</span> <span class="org-variable-name">head</span>[M], <span class="org-variable-name">size</span>;
   <span class="org-type">int</span> <span class="org-function-name">f</span>(<span class="org-type">int</span> <span class="org-variable-name">key</span>) { <span class="org-keyword">return</span> key % M; }
   <span class="org-type">int</span> <span class="org-function-name">get</span>(<span class="org-type">int</span> <span class="org-variable-name">key</span>) {
-    <span class="org-keyword">for</span> (<span class="org-type">int</span> <span class="org-variable-name">p</span> = head[f(key)]; p; p = data[p].next)
+    <span class="org-keyword">for</span> (<span class="org-type">int</span> <span class="org-variable-name">p</span> = head[f(<span class="org-type">key</span>)]; p; p = data[p].next)
       <span class="org-keyword">if</span> (data[p].key == key) <span class="org-keyword">return</span> data[p].value;
     <span class="org-keyword">return</span> -1;
   }
   <span class="org-type">int</span> <span class="org-function-name">modify</span>(<span class="org-type">int</span> <span class="org-variable-name">key</span>, <span class="org-type">int</span> <span class="org-variable-name">value</span>) {
-    <span class="org-keyword">for</span> (<span class="org-type">int</span> <span class="org-variable-name">p</span> = head[f(key)]; p; p = data[p].next)
+    <span class="org-keyword">for</span> (<span class="org-type">int</span> <span class="org-variable-name">p</span> = head[f(<span class="org-type">key</span>)]; p; p = data[p].next)
       <span class="org-keyword">if</span> (data[p].key == key) <span class="org-keyword">return</span> data[p].value = value;
   }
   <span class="org-type">int</span> <span class="org-function-name">add</span>(<span class="org-type">int</span> <span class="org-variable-name">key</span>, <span class="org-type">int</span> <span class="org-variable-name">value</span>) {
-    <span class="org-keyword">if</span> (get(key) != -1) <span class="org-keyword">return</span> -1;
-    data[++size] = (Node){head[f(key)], value, key};
-    head[f(key)] = size;
+    <span class="org-keyword">if</span> (get(<span class="org-type">key</span>) != -1) <span class="org-keyword">return</span> -1;
+    data[++size] = (<span class="org-type">Node</span>){head[f(<span class="org-type">key</span>)], value, key};
+    head[f(<span class="org-type">key</span>)] = size;
     <span class="org-keyword">return</span> value;
   }
 };
-</pre>
+</code></pre>
 </div>
 </div>
 </div>
-<div id="outline-container-orge484410" class="outline-2">
-<h2 id="orge484410">开放地址法</h2>
-<div class="outline-text-2" id="text-orge484410">
+<div id="outline-container-orgc827aba" class="outline-2">
+<h2 id="orgc827aba">开放地址法</h2>
+<div class="outline-text-2" id="text-orgc827aba">
 <p>
 开放地址法的实现会相对于拉链法要难, 其解决哈希碰撞的思路是, 先根据哈希值得到对应<br />
 的下标, 然后如果对应的下标没有元素就在下标处插入 <i>key</i>, <i>value</i>, 如果对应的下标<br />

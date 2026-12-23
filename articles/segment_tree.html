@@ -8,7 +8,7 @@
 <title>Segment Tree</title>
 <meta name="author" content="Harumi Kiyama" />
 <meta name="generator" content="Org Mode" />
-<style>
+<style type="text/css">
   #content { max-width: 60em; margin: auto; }
   .title  { text-align: center;
              margin-bottom: .2em; }
@@ -56,6 +56,7 @@
   pre.src-asymptote:before { content: 'Asymptote'; }
   pre.src-awk:before { content: 'Awk'; }
   pre.src-authinfo::before { content: 'Authinfo'; }
+  pre.src-c:before { content: 'C'; }
   pre.src-C:before { content: 'C'; }
   /* pre.src-C++ doesn't work in CSS */
   pre.src-clojure:before { content: 'Clojure'; }
@@ -70,7 +71,7 @@
   pre.src-haskell:before { content: 'Haskell'; }
   pre.src-hledger:before { content: 'hledger'; }
   pre.src-java:before { content: 'Java'; }
-  pre.src-js:before { content: 'Javascript'; }
+  pre.src-js:before { content: 'JavaScript'; }
   pre.src-latex:before { content: 'LaTeX'; }
   pre.src-ledger:before { content: 'Ledger'; }
   pre.src-lisp:before { content: 'Lisp'; }
@@ -240,26 +241,26 @@
 <h2>Table of Contents</h2>
 <div id="text-table-of-contents" role="doc-toc">
 <ul>
-<li><a href="#org2597fda">前言</a></li>
-<li><a href="#org4bed257">线段树的性质</a></li>
-<li><a href="#orga6758c3">如何实现一个线段树</a></li>
-<li><a href="#org914307a">线段树的区间查询</a></li>
-<li><a href="#org7ff61fc">线段树的区间修改与惰性标记</a></li>
-<li><a href="#orgcf0c0ea">应当在什么时候使用线段树</a></li>
+<li><a href="#orgf51c2d8">前言</a></li>
+<li><a href="#org8bb8f25">线段树的性质</a></li>
+<li><a href="#org0812862">如何实现一个线段树</a></li>
+<li><a href="#orgf1a431b">线段树的区间查询</a></li>
+<li><a href="#orgb53dd7f">线段树的区间修改与惰性标记</a></li>
+<li><a href="#orge8afeb5">应当在什么时候使用线段树</a></li>
 </ul>
 </div>
 </div>
-<div id="outline-container-org2597fda" class="outline-2">
-<h2 id="org2597fda">前言</h2>
-<div class="outline-text-2" id="text-org2597fda">
+<div id="outline-container-orgf51c2d8" class="outline-2">
+<h2 id="orgf51c2d8">前言</h2>
+<div class="outline-text-2" id="text-orgf51c2d8">
 <p>
 本文主要从三个方面来讲述线段树 (<i>segment tree</i>) 是什么. 即, 线段树的特性, 线段树的实现方式, 以及线段树可以解决什么问题这三个方面. 另, 本文主要参考了 <i>oi-wiki</i><sup><a id="fnr.1" class="footref" href="#fn.1" role="doc-backlink">1</a></sup>.<br />
 </p>
 </div>
 </div>
-<div id="outline-container-org4bed257" class="outline-2">
-<h2 id="org4bed257">线段树的性质</h2>
-<div class="outline-text-2" id="text-org4bed257">
+<div id="outline-container-org8bb8f25" class="outline-2">
+<h2 id="org8bb8f25">线段树的性质</h2>
+<div class="outline-text-2" id="text-org8bb8f25">
 <blockquote>
 <p>
 线段树可以在 \(O(\log N)\) 的时间复杂度内实现单点修改、区间修改、区间查询（区间求和，求区间最大值，求区间最小值）等操作。<br />
@@ -267,14 +268,14 @@
 </blockquote>
 </div>
 </div>
-<div id="outline-container-orga6758c3" class="outline-2">
-<h2 id="orga6758c3">如何实现一个线段树</h2>
-<div class="outline-text-2" id="text-orga6758c3">
+<div id="outline-container-org0812862" class="outline-2">
+<h2 id="org0812862">如何实现一个线段树</h2>
+<div class="outline-text-2" id="text-org0812862">
 <p>
 设有一大小为 \(5\) 的数组 \(a=\{10,11,12,13,14\}\) 其所转化为的线段树如下图<br />
 </p>
 
-<div id="org1851d43" class="figure">
+<div id="org6b04d56" class="figure">
 <p><img src="../images/segment_tree/tree.png" alt="tree.png" /><br />
 </p>
 </div>
@@ -284,105 +285,104 @@
 如果以递归的方式实现线段树的话会比较简单, 如下, 代码参考 <i>oi-wiki</i><br />
 </p>
 <div class="org-src-container">
-<pre class="src src-cpp"><span class="org-type">void</span> <span class="org-function-name">build</span>(<span class="org-type">int</span> <span class="org-variable-name">s</span>, <span class="org-type">int</span> <span class="org-variable-name">t</span>, <span class="org-type">int</span> <span class="org-variable-name">p</span>) {
-  <span class="org-comment-delimiter">// </span><span class="org-comment">&#23545; [s,t] &#21306;&#38388;&#24314;&#31435;&#32447;&#27573;&#26641;,&#24403;&#21069;&#26681;&#30340;&#32534;&#21495;&#20026; p</span>
-  <span class="org-keyword">if</span> (s == t) {
+<pre class="src src-cpp"><code><span class="org-type">void</span> <span class="org-function-name">build</span>(<span class="org-type">int</span> <span class="org-variable-name">s</span>, <span class="org-type">int</span> <span class="org-variable-name">t</span>, <span class="org-type">int</span> <span class="org-variable-name">p</span>) {
+  <span class="org-comment-delimiter">// </span><span class="org-comment">&#23545; [s,t] &#21306;&#38388;&#24314;&#31435;&#32447;&#27573;&#26641;,&#24403;&#21069;&#26681;&#30340;&#32534;&#21495;&#20026; p
+</span>  <span class="org-keyword">if</span> (s == t) {
     d[p] = a[s];
     <span class="org-keyword">return</span>;
   }
   <span class="org-type">int</span> <span class="org-variable-name">m</span> = (s + t) / 2;
   build(s, m, p * 2), build(m + 1, t, p * 2 + 1);
-  <span class="org-comment-delimiter">// </span><span class="org-comment">&#36882;&#24402;&#23545;&#24038;&#21491;&#21306;&#38388;&#24314;&#26641;</span>
-  d[p] = d[p * 2] + d[(p * 2) + 1];
+  <span class="org-comment-delimiter">// </span><span class="org-comment">&#36882;&#24402;&#23545;&#24038;&#21491;&#21306;&#38388;&#24314;&#26641;
+</span>  d[p] = d[p * 2] + d[(p * 2) + 1];
 }
-</pre>
+</code></pre>
 </div>
 <p>
 这里使用的是堆式存储, 即对数组下标 \(i\) , 右孩子的下标是 \(i\times2+1\), 左孩子的下标是 \(i\times2\). 特别的, 如果 \(d[i]\) 表示的是区间 \([s,t]\) 的话, 那么 \(d[i]\) 的左儿子节点表示的区间是 \([s, \frac{s+t}{2}]\), \(d[i]\) 的右孩子表示的是区间 \([\frac{s+t}{2}+1, t]\)<br />
 </p>
 </div>
 </div>
-
-<div id="outline-container-org914307a" class="outline-2">
-<h2 id="org914307a">线段树的区间查询</h2>
-<div class="outline-text-2" id="text-org914307a">
+<div id="outline-container-orgf1a431b" class="outline-2">
+<h2 id="orgf1a431b">线段树的区间查询</h2>
+<div class="outline-text-2" id="text-orgf1a431b">
 <p>
 一般的, 如果要查询区间, \([l,r]\) 则可以将其拆成最多为 \(O(\log n)\) 个极大的区间, 合并这些区间即可求出 \([l,r]\) 的答案.<br />
 代码如下<br />
 </p>
 <div class="org-src-container">
-<pre class="src src-cpp"><span class="org-type">int</span> <span class="org-function-name">getsum</span>(<span class="org-type">int</span> <span class="org-variable-name">l</span>, <span class="org-type">int</span> <span class="org-variable-name">r</span>, <span class="org-type">int</span> <span class="org-variable-name">s</span>, <span class="org-type">int</span> <span class="org-variable-name">t</span>, <span class="org-type">int</span> <span class="org-variable-name">p</span>) {
-  <span class="org-comment-delimiter">// </span><span class="org-comment">[l,r] &#20026;&#26597;&#35810;&#21306;&#38388;,[s,t] &#20026;&#24403;&#21069;&#33410;&#28857;&#21253;&#21547;&#30340;&#21306;&#38388;,p &#20026;&#24403;&#21069;&#33410;&#28857;&#30340;&#32534;&#21495;</span>
-  <span class="org-keyword">if</span> (l &lt;= s &amp;&amp; t &lt;= r)
-    <span class="org-keyword">return</span> d[p];  <span class="org-comment-delimiter">// </span><span class="org-comment">&#24403;&#21069;&#21306;&#38388;&#20026;&#35810;&#38382;&#21306;&#38388;&#30340;&#23376;&#38598;&#26102;&#30452;&#25509;&#36820;&#22238;&#24403;&#21069;&#21306;&#38388;&#30340;&#21644;</span>
-  <span class="org-type">int</span> <span class="org-variable-name">m</span> = (s + t) / 2, <span class="org-variable-name">sum</span> = 0;
+<pre class="src src-cpp"><code><span class="org-type">int</span> <span class="org-function-name">getsum</span>(<span class="org-type">int</span> <span class="org-variable-name">l</span>, <span class="org-type">int</span> <span class="org-variable-name">r</span>, <span class="org-type">int</span> <span class="org-variable-name">s</span>, <span class="org-type">int</span> <span class="org-variable-name">t</span>, <span class="org-type">int</span> <span class="org-variable-name">p</span>) {
+  <span class="org-comment-delimiter">// </span><span class="org-comment">[l,r] &#20026;&#26597;&#35810;&#21306;&#38388;,[s,t] &#20026;&#24403;&#21069;&#33410;&#28857;&#21253;&#21547;&#30340;&#21306;&#38388;,p &#20026;&#24403;&#21069;&#33410;&#28857;&#30340;&#32534;&#21495;
+</span>  <span class="org-keyword">if</span> (l &lt;= s &amp;&amp; t &lt;= r)
+    <span class="org-keyword">return</span> d[p];  <span class="org-comment-delimiter">// </span><span class="org-comment">&#24403;&#21069;&#21306;&#38388;&#20026;&#35810;&#38382;&#21306;&#38388;&#30340;&#23376;&#38598;&#26102;&#30452;&#25509;&#36820;&#22238;&#24403;&#21069;&#21306;&#38388;&#30340;&#21644;
+</span>  <span class="org-type">int</span> <span class="org-variable-name">m</span> = (s + t) / 2, <span class="org-variable-name">sum</span> = 0;
   <span class="org-keyword">if</span> (l &lt;= m) sum += getsum(l, r, s, m, p * 2);
-  <span class="org-comment-delimiter">// </span><span class="org-comment">&#22914;&#26524;&#24038;&#20799;&#23376;&#20195;&#34920;&#30340;&#21306;&#38388; [l,m] &#19982;&#35810;&#38382;&#21306;&#38388;&#26377;&#20132;&#38598;,&#21017;&#36882;&#24402;&#26597;&#35810;&#24038;&#20799;&#23376;</span>
-  <span class="org-keyword">if</span> (r &gt; m) sum += getsum(l, r, m + 1, t, p * 2 + 1);
-  <span class="org-comment-delimiter">// </span><span class="org-comment">&#22914;&#26524;&#21491;&#20799;&#23376;&#20195;&#34920;&#30340;&#21306;&#38388; [m+1,r] &#19982;&#35810;&#38382;&#21306;&#38388;&#26377;&#20132;&#38598;,&#21017;&#36882;&#24402;&#26597;&#35810;&#21491;&#20799;&#23376;</span>
-  <span class="org-keyword">return</span> sum;
+  <span class="org-comment-delimiter">// </span><span class="org-comment">&#22914;&#26524;&#24038;&#20799;&#23376;&#20195;&#34920;&#30340;&#21306;&#38388; [l,m] &#19982;&#35810;&#38382;&#21306;&#38388;&#26377;&#20132;&#38598;,&#21017;&#36882;&#24402;&#26597;&#35810;&#24038;&#20799;&#23376;
+</span>  <span class="org-keyword">if</span> (r &gt; m) sum += getsum(l, r, m + 1, t, p * 2 + 1);
+  <span class="org-comment-delimiter">// </span><span class="org-comment">&#22914;&#26524;&#21491;&#20799;&#23376;&#20195;&#34920;&#30340;&#21306;&#38388; [m+1,r] &#19982;&#35810;&#38382;&#21306;&#38388;&#26377;&#20132;&#38598;,&#21017;&#36882;&#24402;&#26597;&#35810;&#21491;&#20799;&#23376;
+</span>  <span class="org-keyword">return</span> sum;
 }
-</pre>
+</code></pre>
 </div>
 </div>
 </div>
-<div id="outline-container-org7ff61fc" class="outline-2">
-<h2 id="org7ff61fc">线段树的区间修改与惰性标记</h2>
-<div class="outline-text-2" id="text-org7ff61fc">
+<div id="outline-container-orgb53dd7f" class="outline-2">
+<h2 id="orgb53dd7f">线段树的区间修改与惰性标记</h2>
+<div class="outline-text-2" id="text-orgb53dd7f">
 <p>
 当修改了 \([l,r]\) 中的至少一个元素时, 需要把所有包含了 \([l,r]\) 中的节点的线段树节点进行更新, 时间复杂度太大, 难以承受.<br />
 这里可以使用惰性标记来优化时间复杂度. 设置一个数组 \(b\), 其中 \(b[i]\) 为 \(d[i]\) 的惰性标记. 当要查询时就把惰性标记向下传递<br />
 区间修改(区间加上某个值)<br />
 </p>
 <div class="org-src-container">
-<pre class="src src-cpp"><span class="org-type">void</span> <span class="org-function-name">update</span>(<span class="org-type">int</span> <span class="org-variable-name">l</span>, <span class="org-type">int</span> <span class="org-variable-name">r</span>, <span class="org-type">int</span> <span class="org-variable-name">c</span>, <span class="org-type">int</span> <span class="org-variable-name">s</span>, <span class="org-type">int</span> <span class="org-variable-name">t</span>, <span class="org-type">int</span> <span class="org-variable-name">p</span>) {
-  <span class="org-comment-delimiter">// </span><span class="org-comment">[l,r] &#20026;&#20462;&#25913;&#21306;&#38388;,c &#20026;&#34987;&#20462;&#25913;&#30340;&#20803;&#32032;&#30340;&#21464;&#21270;&#37327;,[s,t] &#20026;&#24403;&#21069;&#33410;&#28857;&#21253;&#21547;&#30340;&#21306;&#38388;,p</span>
-  <span class="org-comment-delimiter">// </span><span class="org-comment">&#20026;&#24403;&#21069;&#33410;&#28857;&#30340;&#32534;&#21495;</span>
-  <span class="org-keyword">if</span> (l &lt;= s &amp;&amp; t &lt;= r) {
+<pre class="src src-cpp"><code><span class="org-type">void</span> <span class="org-function-name">update</span>(<span class="org-type">int</span> <span class="org-variable-name">l</span>, <span class="org-type">int</span> <span class="org-variable-name">r</span>, <span class="org-type">int</span> <span class="org-variable-name">c</span>, <span class="org-type">int</span> <span class="org-variable-name">s</span>, <span class="org-type">int</span> <span class="org-variable-name">t</span>, <span class="org-type">int</span> <span class="org-variable-name">p</span>) {
+  <span class="org-comment-delimiter">// </span><span class="org-comment">[l,r] &#20026;&#20462;&#25913;&#21306;&#38388;,c &#20026;&#34987;&#20462;&#25913;&#30340;&#20803;&#32032;&#30340;&#21464;&#21270;&#37327;,[s,t] &#20026;&#24403;&#21069;&#33410;&#28857;&#21253;&#21547;&#30340;&#21306;&#38388;,p
+</span>  <span class="org-comment-delimiter">// </span><span class="org-comment">&#20026;&#24403;&#21069;&#33410;&#28857;&#30340;&#32534;&#21495;
+</span>  <span class="org-keyword">if</span> (l &lt;= s &amp;&amp; t &lt;= r) {
     d[p] += (t - s + 1) * c, b[p] += c;
     <span class="org-keyword">return</span>;
-  }  <span class="org-comment-delimiter">// </span><span class="org-comment">&#24403;&#21069;&#21306;&#38388;&#20026;&#20462;&#25913;&#21306;&#38388;&#30340;&#23376;&#38598;&#26102;&#30452;&#25509;&#20462;&#25913;&#24403;&#21069;&#33410;&#28857;&#30340;&#20540;,&#28982;&#21518;&#25171;&#26631;&#35760;,&#32467;&#26463;&#20462;&#25913;</span>
-  <span class="org-type">int</span> <span class="org-variable-name">m</span> = (s + t) / 2;
+  }  <span class="org-comment-delimiter">// </span><span class="org-comment">&#24403;&#21069;&#21306;&#38388;&#20026;&#20462;&#25913;&#21306;&#38388;&#30340;&#23376;&#38598;&#26102;&#30452;&#25509;&#20462;&#25913;&#24403;&#21069;&#33410;&#28857;&#30340;&#20540;,&#28982;&#21518;&#25171;&#26631;&#35760;,&#32467;&#26463;&#20462;&#25913;
+</span>  <span class="org-type">int</span> <span class="org-variable-name">m</span> = (s + t) / 2;
   <span class="org-keyword">if</span> (b[p] &amp;&amp; s != t) {
-    <span class="org-comment-delimiter">// </span><span class="org-comment">&#22914;&#26524;&#24403;&#21069;&#33410;&#28857;&#30340;&#25042;&#26631;&#35760;&#38750;&#31354;,&#21017;&#26356;&#26032;&#24403;&#21069;&#33410;&#28857;&#20004;&#20010;&#23376;&#33410;&#28857;&#30340;&#20540;&#21644;&#25042;&#26631;&#35760;&#20540;</span>
-    d[p * 2] += b[p] * (m - s + 1), d[p * 2 + 1] += b[p] * (t - m);
-    b[p * 2] += b[p], b[p * 2 + 1] += b[p];  <span class="org-comment-delimiter">// </span><span class="org-comment">&#23558;&#26631;&#35760;&#19979;&#20256;&#32473;&#23376;&#33410;&#28857;</span>
-    b[p] = 0;                                <span class="org-comment-delimiter">// </span><span class="org-comment">&#28165;&#31354;&#24403;&#21069;&#33410;&#28857;&#30340;&#26631;&#35760;</span>
-  }
+    <span class="org-comment-delimiter">// </span><span class="org-comment">&#22914;&#26524;&#24403;&#21069;&#33410;&#28857;&#30340;&#25042;&#26631;&#35760;&#38750;&#31354;,&#21017;&#26356;&#26032;&#24403;&#21069;&#33410;&#28857;&#20004;&#20010;&#23376;&#33410;&#28857;&#30340;&#20540;&#21644;&#25042;&#26631;&#35760;&#20540;
+</span>    d[p * 2] += b[p] * (m - s + 1), d[p * 2 + 1] += b[p] * (t - m);
+    b[p * 2] += b[p], b[p * 2 + 1] += b[p];  <span class="org-comment-delimiter">// </span><span class="org-comment">&#23558;&#26631;&#35760;&#19979;&#20256;&#32473;&#23376;&#33410;&#28857;
+</span>    b[p] = 0;                                <span class="org-comment-delimiter">// </span><span class="org-comment">&#28165;&#31354;&#24403;&#21069;&#33410;&#28857;&#30340;&#26631;&#35760;
+</span>  }
   <span class="org-keyword">if</span> (l &lt;= m) update(l, r, c, s, m, p * 2);
   <span class="org-keyword">if</span> (r &gt; m) update(l, r, c, m + 1, t, p * 2 + 1);
   d[p] = d[p * 2] + d[p * 2 + 1];
 }
-</pre>
+</code></pre>
 </div>
 <p>
 区间查询(区间求和)<br />
 </p>
 <div class="org-src-container">
-<pre class="src src-cpp"><span class="org-type">int</span> <span class="org-function-name">getsum</span>(<span class="org-type">int</span> <span class="org-variable-name">l</span>, <span class="org-type">int</span> <span class="org-variable-name">r</span>, <span class="org-type">int</span> <span class="org-variable-name">s</span>, <span class="org-type">int</span> <span class="org-variable-name">t</span>, <span class="org-type">int</span> <span class="org-variable-name">p</span>) {
-  <span class="org-comment-delimiter">// </span><span class="org-comment">[l,r] &#20026;&#20462;&#25913;&#21306;&#38388;,c &#20026;&#34987;&#20462;&#25913;&#30340;&#20803;&#32032;&#30340;&#21464;&#21270;&#37327;,[s,t] &#20026;&#24403;&#21069;&#33410;&#28857;&#21253;&#21547;&#30340;&#21306;&#38388;,p</span>
-  <span class="org-comment-delimiter">// </span><span class="org-comment">&#20026;&#24403;&#21069;&#33410;&#28857;&#30340;&#32534;&#21495;</span>
-  <span class="org-keyword">if</span> (l &lt;= s &amp;&amp; t &lt;= r) <span class="org-keyword">return</span> d[p];
-  <span class="org-comment-delimiter">// </span><span class="org-comment">&#24403;&#21069;&#21306;&#38388;&#20026;&#35810;&#38382;&#21306;&#38388;&#30340;&#23376;&#38598;&#26102;&#30452;&#25509;&#36820;&#22238;&#24403;&#21069;&#21306;&#38388;&#30340;&#21644;</span>
-  <span class="org-type">int</span> <span class="org-variable-name">m</span> = (s + t) / 2;
+<pre class="src src-cpp"><code><span class="org-type">int</span> <span class="org-function-name">getsum</span>(<span class="org-type">int</span> <span class="org-variable-name">l</span>, <span class="org-type">int</span> <span class="org-variable-name">r</span>, <span class="org-type">int</span> <span class="org-variable-name">s</span>, <span class="org-type">int</span> <span class="org-variable-name">t</span>, <span class="org-type">int</span> <span class="org-variable-name">p</span>) {
+  <span class="org-comment-delimiter">// </span><span class="org-comment">[l,r] &#20026;&#20462;&#25913;&#21306;&#38388;,c &#20026;&#34987;&#20462;&#25913;&#30340;&#20803;&#32032;&#30340;&#21464;&#21270;&#37327;,[s,t] &#20026;&#24403;&#21069;&#33410;&#28857;&#21253;&#21547;&#30340;&#21306;&#38388;,p
+</span>  <span class="org-comment-delimiter">// </span><span class="org-comment">&#20026;&#24403;&#21069;&#33410;&#28857;&#30340;&#32534;&#21495;
+</span>  <span class="org-keyword">if</span> (l &lt;= s &amp;&amp; t &lt;= r) <span class="org-keyword">return</span> d[p];
+  <span class="org-comment-delimiter">// </span><span class="org-comment">&#24403;&#21069;&#21306;&#38388;&#20026;&#35810;&#38382;&#21306;&#38388;&#30340;&#23376;&#38598;&#26102;&#30452;&#25509;&#36820;&#22238;&#24403;&#21069;&#21306;&#38388;&#30340;&#21644;
+</span>  <span class="org-type">int</span> <span class="org-variable-name">m</span> = (s + t) / 2;
   <span class="org-keyword">if</span> (b[p]) {
-    <span class="org-comment-delimiter">// </span><span class="org-comment">&#22914;&#26524;&#24403;&#21069;&#33410;&#28857;&#30340;&#25042;&#26631;&#35760;&#38750;&#31354;,&#21017;&#26356;&#26032;&#24403;&#21069;&#33410;&#28857;&#20004;&#20010;&#23376;&#33410;&#28857;&#30340;&#20540;&#21644;&#25042;&#26631;&#35760;&#20540;</span>
-    d[p * 2] += b[p] * (m - s + 1), d[p * 2 + 1] += b[p] * (t - m),
-        b[p * 2] += b[p], b[p * 2 + 1] += b[p];  <span class="org-comment-delimiter">// </span><span class="org-comment">&#23558;&#26631;&#35760;&#19979;&#20256;&#32473;&#23376;&#33410;&#28857;</span>
-    b[p] = 0;                                    <span class="org-comment-delimiter">// </span><span class="org-comment">&#28165;&#31354;&#24403;&#21069;&#33410;&#28857;&#30340;&#26631;&#35760;</span>
-  }
+    <span class="org-comment-delimiter">// </span><span class="org-comment">&#22914;&#26524;&#24403;&#21069;&#33410;&#28857;&#30340;&#25042;&#26631;&#35760;&#38750;&#31354;,&#21017;&#26356;&#26032;&#24403;&#21069;&#33410;&#28857;&#20004;&#20010;&#23376;&#33410;&#28857;&#30340;&#20540;&#21644;&#25042;&#26631;&#35760;&#20540;
+</span>    d[p * 2] += b[p] * (m - s + 1), d[p * 2 + 1] += b[p] * (t - m),
+        b[p * 2] += b[p], b[p * 2 + 1] += b[p];  <span class="org-comment-delimiter">// </span><span class="org-comment">&#23558;&#26631;&#35760;&#19979;&#20256;&#32473;&#23376;&#33410;&#28857;
+</span>    b[p] = 0;                                    <span class="org-comment-delimiter">// </span><span class="org-comment">&#28165;&#31354;&#24403;&#21069;&#33410;&#28857;&#30340;&#26631;&#35760;
+</span>  }
   <span class="org-type">int</span> <span class="org-variable-name">sum</span> = 0;
   <span class="org-keyword">if</span> (l &lt;= m) sum = getsum(l, r, s, m, p * 2);
   <span class="org-keyword">if</span> (r &gt; m) sum += getsum(l, r, m + 1, t, p * 2 + 1);
   <span class="org-keyword">return</span> sum;
 }
-</pre>
+</code></pre>
 </div>
 </div>
 </div>
-<div id="outline-container-orgcf0c0ea" class="outline-2">
-<h2 id="orgcf0c0ea">应当在什么时候使用线段树</h2>
-<div class="outline-text-2" id="text-orgcf0c0ea">
+<div id="outline-container-orge8afeb5" class="outline-2">
+<h2 id="orge8afeb5">应当在什么时候使用线段树</h2>
+<div class="outline-text-2" id="text-orge8afeb5">
 <p>
 具体主要应用在对区间进行诸如求和,求最大值,求最小值操作的场景<br />
 </p>
