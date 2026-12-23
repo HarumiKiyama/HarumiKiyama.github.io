@@ -174,9 +174,9 @@
 
 我写了一个代码测试了一下, 结果如下
 
-* DONE 和赖山阳楠河州诗
+* DONE 和赖山阳楠河州诗                                             :ARCHIVE:
 :PROPERTIES:
-:EXPORT_DATE: {{{time(%Y-%m-%d)}}}
+:EXPORT_DATE: 2026-12-23
 :EXPORT_FILE_NAME: poem_for_kusunoki
 :ID:       669255D5-0462-42E0-9EB6-67CB733D5D09
 :END:
@@ -185,7 +185,7 @@
 七生誓灭人间贼，碧血丹心照古今。   
 #+end_verse
 
-* DONE 怀恋
+* DONE 怀恋                                                         :ARCHIVE:
 :PROPERTIES:
 :EXPORT_FILE_NAME: poem_of_my_love
 :EXPORT_DATE: 2024-10-28
