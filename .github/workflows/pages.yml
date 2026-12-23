@@ -1,6 +1,8 @@
 name: Publish blog
 
 on:
+  push:
+    branches: [master]
   workflow_dispatch:
 
 permissions: {}
@@ -15,7 +17,7 @@ concurrency:
 
 jobs:
   build:
-    if: github.ref == 'refs/heads/master'
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -24,7 +26,7 @@ jobs:
       source: ${{ steps.revisions.outputs.source }}
       master: ${{ steps.revisions.outputs.master }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: source
           persist-credentials: false
@@ -42,7 +44,7 @@ jobs:
           key: blog-emacs-v1-ubuntu-24.04-${{ runner.arch }}-${{ env.EMACS_VERSION }}-${{ env.HTMLIZE_REV }}
       - &setup-emacs
         if: steps.emacs-cache.outputs.cache-hit != 'true'
-        uses: purcell/setup-emacs@34c6ded44899fd1bf74d2889558befd1750e61a7
+        uses: purcell/setup-emacs@bdc64dc730ae1fcba200bfd52cb1b4cf6159cbe5 # v8.0
         with:
           version: ${{ env.EMACS_VERSION }}
       - &activate-emacs
@@ -75,12 +77,15 @@ jobs:
         run: |
           emacs --batch -l "$HOME/.cache/blog-emacs/htmlize.el" -l publish.el -f harumi/blog-export
           git diff --exit-code -- blog.org
-      - uses: actions/upload-pages-artifact@v5
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: public
 
   deploy:
     needs: build
+    if: >-
+      !cancelled() && github.ref == 'refs/heads/master' &&
+      (github.event_name == 'push' || needs.build.result == 'success')
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -90,15 +95,24 @@ jobs:
       name: github-pages
       url: ${{ steps.pages.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ needs.build.outputs.master }}
+          # For queued pushes, deploy the latest master to avoid rolling back the site.
+          ref: ${{ needs.build.outputs.master || 'master' }}
+          persist-credentials: ${{ github.event_name == 'workflow_dispatch' }}
           path: site
-      - uses: actions/download-artifact@v8
+      - name: Upload static site from master
+        if: github.event_name == 'push'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: site
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: github.event_name == 'workflow_dispatch'
         with:
           name: github-pages
           path: artifact
       - name: Commit the Pages artifact to master
+        if: github.event_name == 'workflow_dispatch'
         run: |
           mkdir public
           tar -xf artifact/artifact.tar -C public
@@ -114,15 +128,16 @@ jobs:
           git commit -m "Publish site from source ${{ needs.build.outputs.source }}"
           git push origin HEAD:master
       - id: pages
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
 
   archive:
     needs: [build, deploy]
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.build.outputs.source }}
       - *emacs-cache
