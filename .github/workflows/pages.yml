@@ -11,7 +11,7 @@ env:
 
 concurrency:
   group: blog-pages
-  cancel-in-progress: false
+  queue: max
 
 jobs:
   build:
