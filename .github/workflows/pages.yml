@@ -75,7 +75,7 @@ jobs:
         run: |
           emacs --batch -l "$HOME/.cache/blog-emacs/htmlize.el" -l publish.el -f harumi/blog-export
           git diff --exit-code -- blog.org
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: public
 
@@ -94,7 +94,7 @@ jobs:
         with:
           ref: ${{ needs.build.outputs.master }}
           path: site
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v8
         with:
           name: github-pages
           path: artifact
@@ -114,7 +114,7 @@ jobs:
           git commit -m "Publish site from source ${{ needs.build.outputs.source }}"
           git push origin HEAD:master
       - id: pages
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
 
   archive:
     needs: [build, deploy]
