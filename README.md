@@ -2,7 +2,9 @@
 
 在 `source` 分支编辑 `blog.org` 和 `about_me.org`。这个仓库公开，草稿也能在 GitHub 阅读。`source` 与 `master` 的提交历史独立，无需合并。
 
-推送到 `source` 时，`deploy.yml` 通过 `workflow_dispatch` 触发 `master` 上的 `pages.yml`。后者在构建开始时读取最新的 `source`，将同一份构建产物提交到 `master` 并部署到 Pages。网站样式、脚本和公共图标在 `master` 的 `css/`、`scripts/` 和 `static/` 中维护。修改这些资源后，下一次推送 `source` 时生效。`.github/` 在同步时保留。其余目录和文件由构建生成，请勿直接编辑。产物相同时跳过提交。
+推送到 `source` 时，`deploy.yml` 通过 `workflow_dispatch` 触发 `master` 上的 `pages.yml`。后者在构建开始时读取最新的 `source`，将同一份构建产物提交到 `master` 并部署到 Pages。产物相同时跳过提交。工作流使用 `GITHUB_TOKEN` 回写分支，不会再次触发推送流程。
+
+网站样式、脚本和公共图标在 `master` 的 `css/`、`scripts/` 和 `static/` 中维护。直接推送到 `master` 时，`pages.yml` 只运行 deploy，发布最新的静态站点，跳过 Emacs 构建和文章归档。`.github/` 在同步时保留。其余目录和文件由构建生成，请勿直接编辑。
 
 ## 写作与发布
 
